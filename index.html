@@ -7,11 +7,20 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <style>
     body {
-    background: linear-gradient(180deg, #2F4237 0%, #769081 50%, #CBD9D1 100%);
-    background-attachment: fixed;
+    position: relative;
     min-height: 100vh;
     color: #26322C;
     font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: #516C5D;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, #2F4237 0%, #516C5D 50%, #769081 100%);
+    pointer-events: none;
   }
 
     .navbar-custom {
@@ -141,6 +150,14 @@
       height: 26px;
       object-fit: contain;
     }
+
+    .service-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px 12px 0 0;
+    }
+
     .footer-custom { 
      background-color: #FFFFFF; 
      border-top: 1px solid #DCE5E0; 
@@ -219,45 +236,44 @@
       <h5 class="fw-bold" style="color:  #ffffff;">Fleksibel untuk Berbagai Jenis Usaha Jasa</h5>
       <p class="text-small" style="color:  #ffffff;">Dapat disesuaikan untuk UMKM maupun bengkel spesialis.</p>
     </div>
-    <div class="row g-3">
-      <div class="col-6 col-md-3">
-        <div class="glass-card p-3 text-center h-100">
-         <div class="icon-box mb-3">
-            <img src="https://www.svgrepo.com/show/425374/tools.svg" alt="Servis & Bengkel">
-          </div>
-          <h6 class="fw-bold small mb-1">Servis & Bengkel</h6>
-          <p class="text-muted small mb-0" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="glass-card p-3 text-center h-100">
-         <div class="icon-box mb-3">
-            <img src="https://www.svgrepo.com/show/288162/laundry-washer.svg" alt="Laundry & Cuci Sepatu">
-          </div>
-          <h6 class="fw-bold small mb-1">Laundry & Cuci Sepatu</h6>
-          <p class="text-muted small mb-0" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="glass-card p-3 text-center h-100">
-          <div class="icon-box mb-3">
-            <img src="https://www.svgrepo.com/show/257984/scissors.svg" alt="Jahit & Konveksi">
-           </div>
-          <h6 class="fw-bold small mb-1">Jahit & Konveksi</h6>
-          <p class="text-muted small mb-0" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="glass-card p-3 text-center h-100">
-         <div class="icon-box mb-3">
-          <img src="https://www.svgrepo.com/show/286767/printing-print.svg" alt="Studio & Percetakan">
-           </div>
-          <h6 class="fw-bold small mb-1">Studio & Percetakan</h6>
-          <p class="text-muted small mb-0" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
-        </div>
+  <div class="row g-3">
+  <div class="col-6 col-md-3">
+    <div class="glass-card overflow-hidden text-center h-100">
+      <img src="https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Servis & Bengkel">
+      <div class="p-3">
+        <h6 class="fw-bold small mb-1">Servis & Bengkel</h6>
+        <p class="text-muted small mb-0" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
       </div>
     </div>
   </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card overflow-hidden text-center h-100">
+      <img src="https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Laundry & Cuci Sepatu">
+      <div class="p-3">
+        <h6 class="fw-bold small mb-1">Laundry & Cuci Sepatu</h6>
+        <p class="text-muted small mb-0" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card overflow-hidden text-center h-100">
+      <img src="https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Jahit & Konveksi">
+      <div class="p-3">
+        <h6 class="fw-bold small mb-1">Jahit & Konveksi</h6>
+        <p class="text-muted small mb-0" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card overflow-hidden text-center h-100">
+      <img src="https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Studio & Percetakan">
+      <div class="p-3">
+        <h6 class="fw-bold small mb-1">Studio & Percetakan</h6>
+        <p class="text-muted small mb-0" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
+      </div>
+    </div>
+  </div>
+</div>
 </section>
 
 <footer class="footer-custom py-4 text-center small">
