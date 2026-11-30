@@ -166,6 +166,45 @@
       border-radius: 12px 12px 0 0;
     }
 
+        /* Widget CS Melayang + Animasi Bubble */
+    .cs-float-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; }
+    .cs-bubble-hint {
+      background: #FFFFFF; color: #26322C; padding: 7px 14px; border-radius: 14px 14px 4px 14px;
+      font-size: 0.8rem; font-weight: 600; box-shadow: 0 6px 20px rgba(38, 50, 44, 0.14);
+      border: 1px solid #DCE5E0; margin-bottom: 10px;
+      animation: floatBounce 3s ease-in-out infinite;
+    }
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .cs-btn-circle {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF;
+      border: none; box-shadow: 0 8px 24px rgba(61, 82, 69, 0.35);
+      display: flex; align-items: center; justify-content: center; position: relative; transition: 0.2s;
+    }
+    .cs-btn-circle:hover { transform: scale(1.06); }
+    .cs-pulse {
+      position: absolute; top: 3px; right: 3px; width: 12px; height: 12px;
+      background-color: #4ADE80; border: 2px solid #FFFFFF; border-radius: 50%;
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    .cs-chat-box {
+      width: 310px; max-width: calc(100vw - 36px);
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
+      border: 1px solid #D5E2DB; border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(38, 50, 44, 0.18);
+      margin-bottom: 12px; overflow: hidden; display: none;
+    }
+    .cs-chat-header { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; padding: 14px 16px; }
+
+    
     .footer-custom { 
      background-color: #FFFFFF; 
      border-top: 1px solid #DCE5E0; 
@@ -297,6 +336,136 @@
     <p class="text-muted mb-0" style="font-size: 0.8rem;">&copy; 2026 KabarJasa. Seluruh Hak Cipta Dilindungi.</p>
   </div>
 </footer>
-
 </body>
+  <!-- Widget CS Melayang -->
+<div class="cs-float-wrap">
+  <div id="csChatBox" class="cs-chat-box">
+    <div class="cs-chat-header d-flex justify-content-between align-items-center">
+      <div>
+        <strong class="d-block" style="font-size: 0.92rem;">Bantuan & Masukan</strong>
+        <small style="font-size: 0.75rem; opacity: 0.9;">Sampaikan bug, saran, atau pertanyaan</small>
+      </div>
+      <button type="button" id="btnCloseCs" class="btn-close btn-close-white btn-sm"></button>
+    </div>
+    <form id="formCs" class="p-3">
+      <div class="mb-2">
+        <label class="form-label small text-muted mb-1">Kategori Pesan</label>
+        <select id="csKategori" class="form-select form-select-sm">
+          <option value="Saran & Kritik">Saran & Kritik</option>
+          <option value="Lapor Bug / Kendala">Lapor Bug / Kendala</option>
+          <option value="Tanya Layanan / Pesanan">Tanya Layanan / Pesanan</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <input type="text" id="csPengirim" class="form-control form-control-sm" placeholder="Nama / Kontak (Opsional)">
+      </div>
+      <div class="mb-2">
+        <textarea id="csPesan" class="form-control form-control-sm" rows="3" placeholder="Tulis pesan, bug, atau saran Anda..." required></textarea>
+      </div>
+      <button type="submit" id="btnKirimCs" class="btn btn-sage btn-sm w-100 fw-semibold">Kirim Pesan</button>
+      <div id="csSukses" class="text-success small text-center mt-2 d-none fw-semibold">Terima kasih! Pesan Anda telah diterima.</div>
+    </form>
+  </div>
+
+  <div id="csBubbleHint" class="cs-bubble-hint">Ada bug atau saran? 💬</div>
+  <button type="button" id="btnToggleCs" class="cs-btn-circle" aria-label="Customer Service">
+    <span class="cs-pulse"></span>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+  </button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
+    authDomain: "progres-service.firebaseapp.com",
+    projectId: "progres-service",
+    storageBucket: "progres-service.firebasestorage.app",
+    messagingSenderId: "726589505329",
+    appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
+};
+
+// Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const chatBox = document.getElementById('csChatBox');
+  const hint = document.getElementById('csBubbleHint');
+  document.getElementById('btnToggleCs').addEventListener('click', () => {
+    const terbuka = chatBox.style.display === 'block';
+    chatBox.style.display = terbuka ? 'none' : 'block';
+    hint.style.display = terbuka ? 'block' : 'none';
+  });
+  document.getElementById('btnCloseCs').addEventListener('click', () => {
+    chatBox.style.display = 'none';
+    hint.style.display = 'block';
+  });
+
+  document.getElementById('formCs').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnKirimCs');
+    btn.disabled = true; btn.textContent = "Mengirim...";
+    try {
+      await addDoc(collection(db, "pesan_cs"), {
+        kategori: document.getElementById('csKategori').value,
+        pengirim: document.getElementById('csPengirim').value || "Anonim",
+        pesan: document.getElementById('csPesan').value,
+        waktu: Date.now()
+      });
+      document.getElementById('formCs').reset();
+      document.getElementById('csSukses').classList.remove('d-none');
+      setTimeout(() => document.getElementById('csSukses').classList.add('d-none'), 4000);
+    } catch (err) {
+      alert("Gagal mengirim: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "Kirim Pesan";
+    }
+  });
+  
+    document.getElementById('formCs').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnKirimCs');
+    btn.disabled = true;
+    btn.textContent = "Mengirim...";
+
+    const kategori = document.getElementById('csKategori').value;
+    const pengirim = document.getElementById('csPengirim').value || "Anonim";
+    const pesan = document.getElementById('csPesan').value;
+
+    try {
+      // 1. Kirim notifikasi langsung ke Email Developer (Anda)
+      const resEmail = await fetch("https://formspree.io/f/xaeogylo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: `[KabarJasa] ${kategori} dari ${pengirim}`,
+          Kategori: kategori,
+          Pengirim: pengirim,
+          Pesan: pesan
+        })
+      });
+
+      if (!resEmail.ok) throw new Error("Gagal mengirim notifikasi email.");
+
+      // 2. Simpan juga sebagai arsip di Firebase Firestore
+      await addDoc(collection(db, "pesan_cs"), {
+        kategori: kategori,
+        pengirim: pengirim,
+        pesan: pesan,
+        waktu: Date.now()
+      });
+
+      document.getElementById('formCs').reset();
+      document.getElementById('csSukses').classList.remove('d-none');
+      setTimeout(() => document.getElementById('csSukses').classList.add('d-none'), 4000);
+    } catch (err) {
+      alert("Maaf, gagal mengirim pesan: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Kirim Pesan";
+    }
+  });
+</script>
 </html>
