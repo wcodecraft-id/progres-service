@@ -12,7 +12,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const modalElement = new bootstrap.Modal(document.getElementById('modalUpdate'));
+const modalUpdate = new bootstrap.Modal(document.getElementById('modalUpdate'));
 let semuaData = [];
 const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
