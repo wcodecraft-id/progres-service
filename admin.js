@@ -100,12 +100,26 @@ function renderDaftar(dataList) {
             <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
           </div>
         </div>
+            return `
+      <div class="row-item p-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <img src="${thumb}" class="thumb-img" alt="Foto">
+          <div class="overflow-hidden">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="fw-bold">${item.kode_nota} — ${item.nama_pelanggan}</span>
+              <span class="badge ${badgeColor}">${item.status}</span>
+            </div>
+            <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
+          </div>
+        </div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-wa="${linkWa}">Kirim WA</button>
           <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
           <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
         </div>
+      </div>
     `;
+
   }).join('');
 
   document.querySelectorAll('.btn-edit').forEach(btn => {
