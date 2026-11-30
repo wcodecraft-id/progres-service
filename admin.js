@@ -74,6 +74,8 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
 onSnapshot(query(collection(db, "pesanan"), orderBy("waktu_buat", "desc")), (snapshot) => {
   semuaData = snapshot.docs.map(d => d.data());
   renderDaftar(semuaData);
+}, (err) => {
+  document.getElementById('daftarPesanan').innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${err.message}</div>`;
 });
 
 function renderDaftar(dataList) {
@@ -87,7 +89,7 @@ function renderDaftar(dataList) {
     const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
     const linkCek = window.location.href.replace('admin.html', 'cek.html') + '?nota=' + item.kode_nota;
     const pesanWa = encodeURIComponent(`Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`);
-    const linkWa = `https://wa.me{item.no_wa}?text=${pesanWa}`;
+    const linkWa = "https://wa.me" + item.no_wa + "?text=" + pesanWa;
     const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
 
     return `
@@ -165,11 +167,11 @@ document.getElementById('btnSimpanUpdate').addEventListener('click', async () =>
       catatan_teknisi: document.getElementById('editCatatan').value
     };
 
-    const fProses = document.getElementById('fileProses').files[0];
-    if (fProses) updateData.foto_proses = await prosesFotoRingan(fProses);
+    const inProses = document.getElementById('fileProses');
+    if (inProses.files.length > 0) updateData.foto_proses = await prosesFotoRingan(inProses.files.item(0));
 
-    const fAfter = document.getElementById('fileAfter').files[0];
-    if (fAfter) updateData.foto_after = await prosesFotoRingan(fAfter);
+    const inAfter = document.getElementById('fileAfter');
+    if (inAfter.files.length > 0) updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
 
     await updateDoc(doc(db, "pesanan", kode), updateData);
     modalUpdate.hide();
@@ -185,4 +187,3 @@ document.getElementById('cariNama').addEventListener('input', (e) => {
   renderDaftar(semuaData.filter(d => d.nama_pelanggan.toLowerCase().includes(kata) || d.kode_nota.toLowerCase().includes(kata)));
 });
 
-});
