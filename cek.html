@@ -106,6 +106,7 @@
     document.getElementById('pesanError').classList.add('d-none');
     document.getElementById('hasilContainer').classList.add('d-none');
 
+
     try {
       const docSnap = await getDoc(doc(db, "pesanan", kodeBersih));
       if (docSnap.exists()) {
@@ -123,7 +124,12 @@
         document.getElementById('fotoBefore').src = data.foto_before || imgKosong;
         document.getElementById('fotoProses').src = data.foto_proses || imgKosong;
         document.getElementById('fotoAfter').src = data.foto_after || imgKosong;
+        
+        const nomorCs = "6285861822099";
+        const teksCs = encodeURIComponent(`Halo Admin KabarJasa, saya ingin menanyakan progres pesanan *${data.nama_barang}* dengan Kode Nota *${kodeBersih}*.`);
+        document.getElementById('btnCsWa').href = `https://wa.me{nomorCs}?text=${teksCs}`;
         document.getElementById('hasilContainer').classList.remove('d-none');
+        
       } else {
         document.getElementById('pesanError').classList.remove('d-none');
       }
