@@ -132,7 +132,7 @@
         
         const nomorCs = "6285861822099";
         const teksCs = encodeURIComponent(`Halo Admin KabarJasa, saya ingin menanyakan progres pesanan *${data.nama_barang}* dengan Kode Nota *${kodeBersih}*.`);
-        document.getElementById('btnCsWa').href = `https://wa.me{nomorCs}?text=${teksCs}`;
+        document.getElementById('btnCsWa').href = `https://wa.me{nomorCs}/?text=${teksCs}`;
         document.getElementById('hasilContainer').classList.remove('d-none');
         
       } else {
