@@ -9,11 +9,16 @@
     html, body { background-color: #E6ECE8 !important; color: #26322C; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
     html::before {
       content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(163, 196, 178, 0.55) 0%, transparent 50%),
-        radial-gradient(circle at 85% 80%, rgba(226, 219, 203, 0.65) 0%, transparent 55%),
-        linear-gradient(135deg, #DDE7E1 0%, #EEF2EF 50%, #D5E2DA 100%);
+      background-color: #E6ECE8;
+      background-image:
+        radial-gradient(rgba(61, 82, 69, 0.09) 1px, transparent 1px),
+        radial-gradient(circle at 10% 18%, rgba(133, 175, 152, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 90% 82%, rgba(218, 206, 182, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(163, 196, 178, 0.35) 0%, transparent 35%),
+        linear-gradient(135deg, #DCE7E1 0%, #EEF2EF 50%, #D5E2DA 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
     }
+
     body > * { position: relative; z-index: 1; }
     .navbar-custom { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #DCE5E0; box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04); }
     .card-custom { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.92); border-radius: 18px; box-shadow: 0 12px 32px rgba(47, 62, 53, 0.08); }
