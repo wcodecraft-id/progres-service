@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
@@ -103,6 +103,7 @@ function renderDaftar(dataList) {
         <div class="d-flex gap-2">
           <a href="${linkWa}" target="_blank" class="btn btn-outline-success btn-sm flex-fill text-nowrap">Kirim WA</a>
           <button class="btn btn-outline-dark btn-sm flex-fill text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
+          <button class="btn btn-outline-danger btn-sm text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
         </div>
       </div>
     `;
@@ -130,6 +131,21 @@ onSnapshot(q, (snapshot) => {
   semuaData = snapshot.docs.map(doc => doc.data());
   renderDaftar(semuaData);
 });
+
+  document.querySelectorAll('.btn-hapus').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const kode = btn.dataset.id;
+      const nama = btn.dataset.nama;
+      if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama})?`)) {
+        try {
+          await deleteDoc(doc(db, "pesanan", kode));
+        } catch (err) {
+          alert("Gagal menghapus data: " + err.message);
+        }
+      }
+    });
+  });
+
 
 document.getElementById('cariNama').addEventListener('input', (e) => {
   const keyword = e.target.value.toLowerCase();
