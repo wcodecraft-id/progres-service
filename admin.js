@@ -100,10 +100,10 @@ function renderDaftar(dataList) {
             <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
           </div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2>
           <a href="${linkWa}" target="_blank" class="btn btn-outline-success btn-sm flex-fill text-nowrap">Kirim WA</a>
-          <button class="btn btn-outline-dark btn-sm flex-fill text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
-          <button class="btn btn-outline-danger btn-sm text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
+          <button type="button" class="btn btn-outline-dark btn-sm flex-fill text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
+          <button type="button" class="btn btn-outline-danger btn-sm flex-fill text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
         </div>
       </div>
     `;
@@ -126,25 +126,32 @@ function renderDaftar(dataList) {
   });
 }
 
+document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
+  const btnHapus = e.target.closest('.btn-hapus');
+  if (!btnHapus) return;
+
+  const kode = btnHapus.getAttribute('data-id');
+  const nama = btnHapus.getAttribute('data-nama');
+
+  if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama}) secara permanen?`)) {
+    btnHapus.disabled = true;
+    btnHapus.textContent = "Menghapus...";
+    try {
+      await deleteDoc(doc(db, "pesanan", kode));
+    } catch (err) {
+      alert("Gagal menghapus data: " + err.message);
+      btnHapus.disabled = false;
+      btnHapus.textContent = "Hapus";
+    }
+  }
+});
+
+
 const q = query(collection(db, "pesanan"), orderBy("waktu_update", "desc"));
 onSnapshot(q, (snapshot) => {
   semuaData = snapshot.docs.map(doc => doc.data());
   renderDaftar(semuaData);
 });
-
-  document.querySelectorAll('.btn-hapus').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const kode = btn.dataset.id;
-      const nama = btn.dataset.nama;
-      if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama})?`)) {
-        try {
-          await deleteDoc(doc(db, "pesanan", kode));
-        } catch (err) {
-          alert("Gagal menghapus data: " + err.message);
-        }
-      }
-    });
-  });
 
 
 document.getElementById('cariNama').addEventListener('input', (e) => {
