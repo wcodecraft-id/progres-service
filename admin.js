@@ -78,6 +78,24 @@ onSnapshot(query(collection(db, "pesanan"), orderBy("waktu_buat", "desc")), (sna
   document.getElementById('daftarPesanan').innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${err.message}</div>`;
 });
 
+function formatNoWa(no) {
+  if (!no) return "";
+  let bersih = String(no).replace(/\D/g, "");
+  if (bersih.startsWith("0")) {
+    bersih = "62" + bersih.slice(1);
+  }
+  return bersih;
+}
+
+function buatLinkWa(item) {
+  const noWaBersih = formatNoWa(item.no_wa);
+  const linkCek = window.location.href.replace("admin.html", "cek.html") + "?nota=" + encodeURIComponent(item.kode_nota);
+  const pesanWa = encodeURIComponent(
+    `Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`
+  );
+  return `https://wa.me/${noWaBersih}?text=${pesanWa}`;
+}
+
 function renderDaftar(dataList) {
   const container = document.getElementById('daftarPesanan');
   if (dataList.length === 0) {
@@ -85,26 +103,8 @@ function renderDaftar(dataList) {
     return;
   }
 
-function formatNoWa(no) {
-  if (!no) return "";
-  // Hapus semua karakter selain angka (0-9)
-  let bersih = String(no).replace(/\D/g, "");
-  // Jika diawali "0", ganti dengan "62"
-  if (bersih.startsWith("0")) {
-    bersih = "62" + bersih.slice(1);
-  }
-  return bersih;
-}
-
-const noWaBersih = formatNoWa(item.no_wa);
-const pesanWa = encodeURIComponent(
-  `Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`
-);
-const linkWa = `https://wa.me/${noWaBersih}?text=${pesanWa}`;  
-
   container.innerHTML = dataList.map(item => {
     const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
-    const linkCek = window.location.href.replace('admin.html', 'cek.html') + '?nota=' + item.kode_nota;
     const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
 
     return `
@@ -120,7 +120,7 @@ const linkWa = `https://wa.me/${noWaBersih}?text=${pesanWa}`;
           </div>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-wa="${linkWa}">Kirim WA</button>
+          <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-id="${item.kode_nota}">Kirim WA</button>
           <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
           <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
         </div>
@@ -130,12 +130,19 @@ const linkWa = `https://wa.me/${noWaBersih}?text=${pesanWa}`;
 }
 
 document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
-  const btnWa = e.target.closest('.btn-wa');
+const btnWa = e.target.closest('.btn-wa');
   if (btnWa) {
-    window.open(btnWa.getAttribute('data-wa'), '_blank');
+    const item = semuaData.find(d => d.kode_nota === btnWa.getAttribute('data-id'));
+    if (!item) return;
+    const noWaBersih = formatNoWa(item.no_wa);
+    if (!noWaBersih) {
+      alert("Nomor WhatsApp pelanggan belum valid.");
+      return;
+    }
+    window.open(buatLinkWa(item), '_blank', 'noopener,noreferrer');
     return;
   }
-
+    
   const btnEdit = e.target.closest('.btn-edit');
   if (btnEdit) {
     const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
