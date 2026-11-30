@@ -126,6 +126,13 @@ function renderDaftar(dataList) {
 }
 
 document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
+  const btnWa = e.target.closest('.btn-wa');
+  if (btnWa) {
+    const urlWa = btnWa.getAttribute('data-wa');
+    window.open(urlWa, '_blank');
+    return;
+  }
+
   const btnHapus = e.target.closest('.btn-hapus');
   if (!btnHapus) return;
 
@@ -144,6 +151,7 @@ document.getElementById('daftarPesanan').addEventListener('click', async (e) => 
     }
   }
 });
+
 
 
 const q = query(collection(db, "pesanan"), orderBy("waktu_update", "desc"));
