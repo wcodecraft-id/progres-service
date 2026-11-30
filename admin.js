@@ -85,11 +85,26 @@ function renderDaftar(dataList) {
     return;
   }
 
+function formatNoWa(no) {
+  if (!no) return "";
+  // Hapus semua karakter selain angka (0-9)
+  let bersih = String(no).replace(/\D/g, "");
+  // Jika diawali "0", ganti dengan "62"
+  if (bersih.startsWith("0")) {
+    bersih = "62" + bersih.slice(1);
+  }
+  return bersih;
+}
+
+const noWaBersih = formatNoWa(item.no_wa);
+const pesanWa = encodeURIComponent(
+  `Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`
+);
+const linkWa = `https://wa.me/${noWaBersih}?text=${pesanWa}`;  
+
   container.innerHTML = dataList.map(item => {
     const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
     const linkCek = window.location.href.replace('admin.html', 'cek.html') + '?nota=' + item.kode_nota;
-    const pesanWa = encodeURIComponent(`Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`);
-    const linkWa = "https://wa.me" + item.no_wa + "?text=" + pesanWa;
     const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
 
     return `
