@@ -100,11 +100,11 @@ function renderDaftar(dataList) {
             <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
           </div>
         </div>
-        <div class="d-flex gap-2>
-          <a href="${linkWa}" target="_blank" class="btn btn-outline-success btn-sm w-100 text-nowrap">Kirim WA</a>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-wa="${linkWa}">Kirim WA</button>
           <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
           <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
-      </div>
+        </div>
     `;
   }).join('');
 
@@ -184,7 +184,6 @@ document.getElementById('btnSimpanUpdate').addEventListener('click', async () =>
        updateData.foto_after = await prosesFotoRingan(fileAfter);
     }
 
-
     await updateDoc(doc(db, "pesanan", kodeNota), updateData);
     modalElement.hide();
   } catch (err) {
@@ -192,5 +191,11 @@ document.getElementById('btnSimpanUpdate').addEventListener('click', async () =>
   } finally {
     btn.disabled = false;
     btn.textContent = "Simpan Perubahan";
+  }
+    
+  const btnWa = e.target.closest('.btn-wa');
+  if (btnWa) {
+    window.open(btnWa.getAttribute('data-wa'), '_blank');
+    return;
   }
 });
