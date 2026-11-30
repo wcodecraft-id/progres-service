@@ -5,80 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cek Progres Pesanan & Servis</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
-  <style>
-    body { background: linear-gradient(160deg, #F3F7F5 0%, #E6EFEA 50%, #EDF3F0 100%); min-height: 100vh; color: #26322C; font-family: 'Segoe UI', system-ui, sans-serif; }
+ <style>
+    html, body { background-color: #E6ECE8 !important; color: #26322C; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+    html::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(163, 196, 178, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(226, 219, 203, 0.65) 0%, transparent 55%),
+        linear-gradient(135deg, #DDE7E1 0%, #EEF2EF 50%, #D5E2DA 100%);
+    }
+    body > * { position: relative; z-index: 1; }
     .navbar-custom { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #DCE5E0; box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04); }
-    .card-custom { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid #DCE5E0; border-radius: 18px; box-shadow: 0 10px 28px rgba(47, 62, 53, 0.06); }
-    .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: none; }
+    .card-custom { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.92); border-radius: 18px; box-shadow: 0 12px 32px rgba(47, 62, 53, 0.08); }
+    .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: 1px solid #5B7A67; }
     .btn-sage:hover { background-color: #496353; color: #FFFFFF; }
-    .step-badge { padding: 8px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background-color: #E3ECE7; color: #5C6F64; }
+    .step-badge { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; background-color: #E3ECE7; color: #5C6F64; }
     .step-active { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25); }
-    .img-preview { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; border: 1px solid #DCE5E0; background-color: #EDF3F0; }
+    .img-preview { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #D5E2DB; background-color: #EDF3F0; }
   </style>
 </head>
 <body>
-
-  <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
+  
+<nav class="navbar navbar-custom sticky-top py-2 py-md-3">
   <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center">
     <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
-    <a href="index.html" class="btn btn-outline-secondary btn-sm px-3" style="border-radius: 8px;">← Beranda</a>
+    <a href="index.html" class="btn btn-outline-secondary btn-sm px-3 fw-semibold" style="border-radius: 8px;">← Beranda</a>
   </div>
 </nav>
   
-<div class="container py-5" style="max-width: 600px;">
+<div class="container py-4 py-md-5" style="max-width: 680px;">
   <div class="text-center mb-4">
-    <h4 class="fw-bold" style="color: #3D5245;">Pantau Progres Pesanan</h4>
-    <p class="text-muted small">Masukkan kode nota Anda untuk melihat status pengerjaan dan bukti foto terkini.</p>
+    <h4 class="fw-bold mb-1" style="color: #3D5245;">Cek Progres Pesanan</h4>
+    <p class="text-muted small mb-0">Masukkan kode nota untuk melihat status & bukti foto pengerjaan</p>
   </div>
-
-  <div class="card-custom p-4 mb-4">
-    <div class="input-group">
-      <input type="text" id="inputNota" class="form-control form-control-lg" placeholder="Contoh: SRV-101" style="text-transform: uppercase;">
-      <button class="btn btn-sage px-4 fw-semibold" id="btnCari">Cek Status</button>
-    </div>
-    <div id="pesanError" class="text-danger small mt-2 d-none">Kode nota tidak ditemukan. Pastikan penulisan sudah benar.</div>
+  
+  <div class="card-custom p-3 p-md-4 mb-4">
+    <form id="formCari" class="d-flex gap-2">
+      <input type="text" id="inputNota" class="form-control form-control-lg" placeholder="Contoh: SRV-101" required>
+      <button type="submit" class="btn btn-sage px-4 fw-semibold">Cek</button>
+    </form>
   </div>
-
-  <div id="hasilContainer" class="card-custom p-4 d-none">
-    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+  
+  <div id="pesanInfo" class="text-center text-muted small my-4 d-none"></div>
+  
+  <div id="hasilContainer" class="card-custom p-3 p-md-4 d-none">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
       <div>
-        <span class="text-muted small d-block">Kode Nota</span>
-        <strong id="tampilNota" class="fs-5"></strong>
+        <span class="text-muted small d-block">Kode Nota: <strong id="tampilNota"></strong></span>
+        <h5 class="fw-bold mb-0 mt-1" id="tampilBarang"></h5>
+        <span class="text-muted small" id="tampilPelanggan"></span>
       </div>
-      <div class="text-end">
-        <span class="text-muted small d-block">Pelanggan</span>
-        <strong id="tampilNama"></strong>
-      </div>
+      <span class="badge bg-success fs-6 px-3 py-2" id="tampilStatusBadge"></span>
     </div>
-
-    <div class="d-flex justify-content-between text-center my-4 gap-1">
-      <div id="stepDiterima" class="step-badge flex-fill">1. Diterima</div>
-      <div id="stepDiproses" class="step-badge flex-fill">2. Diproses</div>
-      <div id="stepSelesai" class="step-badge flex-fill">3. Siap Diambil</div>
+    
+    <div class="d-flex justify-content-between text-center my-3 gap-1">
+      <div id="step1" class="step-badge flex-fill">1. Diterima</div>
+      <div id="step2" class="step-badge flex-fill">2. Diproses</div>
+      <div id="step3" class="step-badge flex-fill">3. Siap Diambil</div>
     </div>
-
-    <div class="mb-3">
-      <span class="text-muted small d-block">Item / Jasa</span>
-      <p id="tampilBarang" class="fw-semibold mb-2"></p>
-      
-      <span class="text-muted small d-block">Catatan Teknisi / Admin</span>
-      <div class="p-3 rounded-3" style="background-color: #F6F3EC;">
-        <p id="tampilCatatan" class="mb-0 small"></p>
-      </div>
+    
+    <div class="p-3 rounded-3 mb-3" style="background-color: #EDF3F0;">
+      <span class="text-muted small d-block mb-1">Catatan Teknisi / Pengelola:</span>
+      <p class="mb-0 fw-medium" id="tampilCatatan">-</p>
     </div>
-
-        <div class="row g-2 mt-2">
+    
+    <div class="row g-2 mt-2">
       <div class="col-4">
-        <span class="text-muted small d-block mb-1 fw-semibold">1. Awal (Before)</span>
-        <img id="fotoBefore" src="" alt="Belum ada foto" class="img-preview" style="height: 150px;">
+        <span class="text-muted small d-block mb-1 fw-semibold">1. Awal</span>
+        <img id="fotoBefore" src="" alt="Belum ada foto" class="img-preview">
       </div>
       <div class="col-4">
         <span class="text-muted small d-block mb-1 fw-semibold">2. Proses</span>
-        <img id="fotoProses" src="" alt="Belum ada foto" class="img-preview" style="height: 150px;">
+        <img id="fotoProses" src="" alt="Belum ada foto" class="img-preview">
       </div>
       <div class="col-4">
-        <span class="text-muted small d-block mb-1 fw-semibold">3. Akhir (After)</span>
-        <img id="fotoAfter" src="" alt="Belum ada foto" class="img-preview" style="height: 150px;">
+        <span class="text-muted small d-block mb-1 fw-semibold">3. Akhir</span>
+        <img id="fotoAfter" src="" alt="Belum ada foto" class="img-preview">
       </div>
     </div>
     <div class="mt-4 pt-3 border-top text-center">
@@ -87,6 +89,8 @@
          Hubungi CS via WhatsApp
       </a>
   </div>
+ </div>
+</div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -103,54 +107,57 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-  const imgKosong = "";
+  const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='300' height='180'%3E%3Crect fill='%23E3ECE7' width='300' height='180'/%3E%3Ctext fill='%235C6F64' font-family='sans-serif' font-size='14' dy='5' text-anchor='middle' x='150' y='90'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 
-  async function cariPesanan(kode) {
-    if (!kode) return;
+ async function cariPesanan(kode) {
     const kodeBersih = kode.trim().toUpperCase();
-    document.getElementById('pesanError').classList.add('d-none');
-    document.getElementById('hasilContainer').classList.add('d-none');
+    const infoEl = document.getElementById('pesanInfo');
+    const hasilEl = document.getElementById('hasilContainer');
 
+    infoEl.textContent = "Mencari data pesanan...";
+    infoEl.classList.remove('d-none');
+    hasilEl.classList.add('d-none');
 
-    try {
+   try {
       const docSnap = await getDoc(doc(db, "pesanan", kodeBersih));
       if (docSnap.exists()) {
         const data = docSnap.data();
         document.getElementById('tampilNota').textContent = kodeBersih;
-        document.getElementById('tampilNama').textContent = data.nama_pelanggan;
         document.getElementById('tampilBarang').textContent = data.nama_barang;
-        document.getElementById('tampilCatatan').textContent = data.catatan_teknisi || "Barang telah diterima.";
+        document.getElementById('tampilPelanggan').textContent = "Pelanggan: " + data.nama_pelanggan;
+        document.getElementById('tampilStatusBadge').textContent = data.status;
+        document.getElementById('tampilCatatan').textContent = data.catatan_teknisi || "Sedang dalam antrean pengerjaan.";
 
-        ['stepDiterima', 'stepDiproses', 'stepSelesai'].forEach(id => document.getElementById(id).classList.remove('step-active'));
-        if (data.status === 'Diterima') document.getElementById('stepDiterima').classList.add('step-active');
-        if (data.status === 'Diproses') document.getElementById('stepDiproses').classList.add('step-active');
-        if (data.status === 'Siap Diambil') document.getElementById('stepSelesai').classList.add('step-active');
-        
+        ['step1', 'step2', 'step3'].forEach(id => document.getElementById(id).classList.remove('step-active'));
+        document.getElementById('step1').classList.add('step-active');
+        if (data.status === 'Diproses' || data.status === 'Siap Diambil') document.getElementById('step2').classList.add('step-active');
+        if (data.status === 'Siap Diambil') document.getElementById('step3').classList.add('step-active');
+
         document.getElementById('fotoBefore').src = data.foto_before || imgKosong;
         document.getElementById('fotoProses').src = data.foto_proses || imgKosong;
         document.getElementById('fotoAfter').src = data.foto_after || imgKosong;
-        
-        const nomorCs = "6285861822099";
-        const teksCs = encodeURIComponent(`Halo Admin KabarJasa, saya ingin menanyakan progres pesanan *${data.nama_barang}* dengan Kode Nota *${kodeBersih}*.`);
-        document.getElementById('btnCsWa').href = `https://wa.me{nomorCs}/?text=${teksCs}`;
-        document.getElementById('hasilContainer').classList.remove('d-none');
-        
+
+        infoEl.classList.add('d-none');
+        hasilEl.classList.remove('d-none');
       } else {
-        document.getElementById('pesanError').classList.remove('d-none');
+        infoEl.textContent = "Kode nota tidak ditemukan. Periksa kembali penulisan nota Anda.";
       }
-    } catch (error) {
-      alert("Kesalahan koneksi: " + error.message);
+    } catch (err) {
+      infoEl.textContent = "Terjadi kesalahan koneksi: " + err.message;
     }
   }
 
-  document.getElementById('btnCari').addEventListener('click', () => cariPesanan(document.getElementById('inputNota').value));
+  document.getElementById('formCari').addEventListener('submit', (e) => {
+    e.preventDefault();
+    cariPesanan(document.getElementById('inputNota').value);
+  });
 
-  const notaUrl = new URLSearchParams(window.location.search).get('nota');
-  if (notaUrl) {
-    document.getElementById('inputNota').value = notaUrl;
-    cariPesanan(notaUrl);
+  const urlParams = new URLSearchParams(window.location.search);
+  const notaOtomatis = urlParams.get('nota');
+  if (notaOtomatis) {
+    document.getElementById('inputNota').value = notaOtomatis;
+    cariPesanan(notaOtomatis);
   }
-  
 </script>
 </body>
 </html>
