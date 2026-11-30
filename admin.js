@@ -10,97 +10,87 @@ const firebaseConfig = {
     appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const modalElement = new bootstrap.Modal(document.getElementById('modalUpdate'));
-const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='300' height='180'%3E%3Crect fill='%23EAE5D9' width='300' height='180'/%3E%3Ctext fill='%236C757D' font-family='sans-serif' font-size='14' dy='5' text-anchor='middle' x='150' y='90'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 let semuaData = [];
+const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
 function prosesFotoRingan(file) {
   return new Promise((resolve) => {
-    if (!file) return resolve("");
     const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
+    reader.onload = (e) => {
       const img = new Image();
-      img.src = event.target.result;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxWidth = 450;
-        const scaleSize = maxWidth / img.width;
-        canvas.width = maxWidth;
-        canvas.height = img.height * scaleSize;
+        const maxW = 500;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL('image/jpeg', 0.6));
       };
+      img.src = e.target.result;
     };
+    reader.readAsDataURL(file);
   });
 }
 
 document.getElementById('formTambah').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('btnSimpanBaru');
-  btn.disabled = true;
-  btn.textContent = "Menyimpan...";
+  btn.disabled = true; btn.textContent = "Menyimpan...";
 
   try {
     const kodeNota = "SRV-" + Math.floor(100 + Math.random() * 900);
-    const inputFileBefore = document.getElementById('fileBefore');
-    const fileBefore = inputFileBefore.files.length > 0 ? inputFileBefore.files.item(0) : null;
-    const base64Before = await prosesFotoRingan(fileBefore);
+    const inputFile = document.getElementById('fileBefore');
+    const file = inputFile.files.length > 0 ? inputFile.files.item(0) : null;
+    let base64Before = "";
+    if (file) base64Before = await prosesFotoRingan(file);
 
     await setDoc(doc(db, "pesanan", kodeNota), {
       kode_nota: kodeNota,
       nama_pelanggan: document.getElementById('namaPelanggan').value,
-      no_wa: document.getElementById('noWa').value,
+      no_wa: document.getElementById('noWa').value.replace(/[^0-9]/g, ''),
       nama_barang: document.getElementById('namaBarang').value,
       status: "Diterima",
-      catatan_teknisi: "Barang telah diterima.",
+      catatan_teknisi: "Pesanan telah diterima dan masuk antrean.",
       foto_before: base64Before,
       foto_proses: "",
       foto_after: "",
-      waktu_update: Date.now()
+      waktu_buat: Date.now()
     });
 
     document.getElementById('formTambah').reset();
     alert("Pesanan berhasil disimpan dengan Kode Nota: " + kodeNota);
   } catch (err) {
-    alert("Gagal menyimpan (Pastikan Firestore Rules sudah dipublish): " + err.message);
+    alert("Gagal menyimpan: " + err.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Simpan Pesanan";
+    btn.disabled = false; btn.textContent = "Simpan Pesanan";
   }
+});
+
+onSnapshot(query(collection(db, "pesanan"), orderBy("waktu_buat", "desc")), (snapshot) => {
+  semuaData = snapshot.docs.map(d => d.data());
+  renderDaftar(semuaData);
 });
 
 function renderDaftar(dataList) {
   const container = document.getElementById('daftarPesanan');
   if (dataList.length === 0) {
-    container.innerHTML = `<div class="text-center text-muted py-4">Belum ada pesanan.</div>`;
+    container.innerHTML = `<div class="text-center text-muted py-4">Belum ada data pesanan.</div>`;
     return;
   }
 
   container.innerHTML = dataList.map(item => {
     const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
-    const thumb = item.foto_before || imgKosong;
-    const baseUrl = window.location.href.replace('admin.html', 'cek.html');
-    const pesanWa = encodeURIComponent(`Halo Kak ${item.nama_pelanggan}, pesanan *${item.nama_barang}* (Nota: *${item.kode_nota}*) saat ini berstatus *${item.status.toUpperCase()}*. Cek detail & foto bukti di: ${baseUrl}?nota=${item.kode_nota}`);
-    const linkWa = `https://wa.me/${item.no_wa}?text=${pesanWa}`;
+    const linkCek = window.location.href.replace('admin.html', 'cek.html') + '?nota=' + item.kode_nota;
+    const pesanWa = encodeURIComponent(`Halo Kak ${item.nama_pelanggan}, progres pesanan *${item.nama_barang}* (${item.kode_nota}) saat ini: *${item.status}*.\n\nLihat bukti foto & detailnya di sini:\n${linkCek}`);
+    const linkWa = `https://wa.me{item.no_wa}?text=${pesanWa}`;
+    const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
 
-        return `
-      <div class="row-item p-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <img src="${thumb}" class="thumb-img" alt="Foto">
-          <div class="overflow-hidden">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="fw-bold">${item.kode_nota} — ${item.nama_pelanggan}</span>
-              <span class="badge ${badgeColor}">${item.status}</span>
-            </div>
-            <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
-          </div>
-        </div>
-            return `
+    return `
       <div class="row-item p-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
           <img src="${thumb}" class="thumb-img" alt="Foto">
@@ -119,105 +109,80 @@ function renderDaftar(dataList) {
         </div>
       </div>
     `;
-
   }).join('');
-
-  document.querySelectorAll('.btn-edit').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = semuaData.find(d => d.kode_nota === btn.dataset.id);
-      document.getElementById('modalNotaTitle').textContent = item.kode_nota;
-      document.getElementById('editNotaId').value = item.kode_nota;
-      document.getElementById('modalFotoBefore').src = item.foto_before || imgKosong;
-      document.getElementById('modalFotoProses').src = item.foto_proses || imgKosong;
-      document.getElementById('modalFotoAfter').src = item.foto_after || imgKosong;
-      document.getElementById('editStatus').value = item.status;
-      document.getElementById('editCatatan').value = item.catatan_teknisi || "";
-      document.getElementById('fileProses').value = "";
-      document.getElementById('fileAfter').value = "";
-      modalElement.show();
-    });
-  });
 }
 
 document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
   const btnWa = e.target.closest('.btn-wa');
   if (btnWa) {
-    const urlWa = btnWa.getAttribute('data-wa');
-    window.open(urlWa, '_blank');
+    window.open(btnWa.getAttribute('data-wa'), '_blank');
+    return;
+  }
+
+  const btnEdit = e.target.closest('.btn-edit');
+  if (btnEdit) {
+    const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
+    if (!item) return;
+    document.getElementById('editNotaId').value = item.kode_nota;
+    document.getElementById('modalNotaTitle').textContent = item.kode_nota;
+    document.getElementById('modalFotoBefore').src = item.foto_before || imgKosong;
+    document.getElementById('modalFotoProses').src = item.foto_proses || imgKosong;
+    document.getElementById('modalFotoAfter').src = item.foto_after || imgKosong;
+    document.getElementById('editStatus').value = item.status;
+    document.getElementById('editCatatan').value = item.catatan_teknisi || "";
+    document.getElementById('fileProses').value = "";
+    document.getElementById('fileAfter').value = "";
+    modalUpdate.show();
     return;
   }
 
   const btnHapus = e.target.closest('.btn-hapus');
-  if (!btnHapus) return;
-
-  const kode = btnHapus.getAttribute('data-id');
-  const nama = btnHapus.getAttribute('data-nama');
-
-  if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama}) secara permanen?`)) {
-    btnHapus.disabled = true;
-    btnHapus.textContent = "Menghapus...";
-    try {
-      await deleteDoc(doc(db, "pesanan", kode));
-    } catch (err) {
-      alert("Gagal menghapus data: " + err.message);
-      btnHapus.disabled = false;
-      btnHapus.textContent = "Hapus";
+  if (btnHapus) {
+    const kode = btnHapus.getAttribute('data-id');
+    const nama = btnHapus.getAttribute('data-nama');
+    if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama}) secara permanen?`)) {
+      btnHapus.disabled = true;
+      btnHapus.textContent = "Menghapus...";
+      try {
+        await deleteDoc(doc(db, "pesanan", kode));
+      } catch (err) {
+        alert("Gagal menghapus data: " + err.message);
+        btnHapus.disabled = false;
+        btnHapus.textContent = "Hapus";
+      }
     }
   }
-});
-
-
-
-const q = query(collection(db, "pesanan"), orderBy("waktu_update", "desc"));
-onSnapshot(q, (snapshot) => {
-  semuaData = snapshot.docs.map(doc => doc.data());
-  renderDaftar(semuaData);
-});
-
-
-document.getElementById('cariNama').addEventListener('input', (e) => {
-  const keyword = e.target.value.toLowerCase();
-  const filtered = semuaData.filter(d => d.nama_pelanggan.toLowerCase().includes(keyword) || d.kode_nota.toLowerCase().includes(keyword));
-  renderDaftar(filtered);
 });
 
 document.getElementById('btnSimpanUpdate').addEventListener('click', async () => {
   const btn = document.getElementById('btnSimpanUpdate');
-  const kodeNota = document.getElementById('editNotaId').value;
-  btn.disabled = true;
-  btn.textContent = "Menyimpan...";
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+  const kode = document.getElementById('editNotaId').value;
 
   try {
     const updateData = {
       status: document.getElementById('editStatus').value,
-      catatan_teknisi: document.getElementById('editCatatan').value,
-      waktu_update: Date.now()
+      catatan_teknisi: document.getElementById('editCatatan').value
     };
 
-     const inputFileProses = document.getElementById('fileProses');
-    const fileProses = inputFileProses.files.length > 0 ? inputFileProses.files.item(0) : null;
-    if (fileProses) {
-     updateData.foto_proses = await prosesFotoRingan(fileProses);
-    }
+    const fProses = document.getElementById('fileProses').files[0];
+    if (fProses) updateData.foto_proses = await prosesFotoRingan(fProses);
 
-    const inputFileAfter = document.getElementById('fileAfter');
-    const fileAfter = inputFileAfter.files.length > 0 ? inputFileAfter.files.item(0) : null;
-    if (fileAfter) {
-       updateData.foto_after = await prosesFotoRingan(fileAfter);
-    }
+    const fAfter = document.getElementById('fileAfter').files[0];
+    if (fAfter) updateData.foto_after = await prosesFotoRingan(fAfter);
 
-    await updateDoc(doc(db, "pesanan", kodeNota), updateData);
-    modalElement.hide();
+    await updateDoc(doc(db, "pesanan", kode), updateData);
+    modalUpdate.hide();
   } catch (err) {
     alert("Gagal memperbarui: " + err.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Simpan Perubahan";
+    btn.disabled = false; btn.textContent = "Simpan Perubahan";
   }
-    
-  const btnWa = e.target.closest('.btn-wa');
-  if (btnWa) {
-    window.open(btnWa.getAttribute('data-wa'), '_blank');
-    return;
-  }
+});
+
+document.getElementById('cariNama').addEventListener('input', (e) => {
+  const kata = e.target.value.toLowerCase();
+  renderDaftar(semuaData.filter(d => d.nama_pelanggan.toLowerCase().includes(kata) || d.kode_nota.toLowerCase().includes(kata)));
+});
+
 });
