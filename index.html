@@ -358,7 +358,7 @@
         </select>
       </div>
       <div class="mb-2">
-        <input type="text" id="csPengirim" class="form-control form-control-sm" placeholder="Nama / Kontak (Opsional)">
+        <input type="text" id="csPengirim" class="form-control form-control-sm" placeholder="Masukan Email Anda" required>
       </div>
       <div class="mb-2">
         <textarea id="csPesan" class="form-control form-control-sm" rows="3" placeholder="Tulis pesan, bug, atau saran Anda..." required></textarea>
@@ -377,7 +377,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
