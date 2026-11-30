@@ -101,10 +101,9 @@ function renderDaftar(dataList) {
           </div>
         </div>
         <div class="d-flex gap-2>
-          <a href="${linkWa}" target="_blank" class="btn btn-outline-success btn-sm flex-fill text-nowrap">Kirim WA</a>
-          <button type="button" class="btn btn-outline-dark btn-sm flex-fill text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
-          <button type="button" class="btn btn-outline-danger btn-sm flex-fill text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
-        </div>
+          <a href="${linkWa}" target="_blank" class="btn btn-outline-success btn-sm w-100 text-nowrap">Kirim WA</a>
+          <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
       </div>
     `;
   }).join('');
