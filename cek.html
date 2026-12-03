@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Progres Pesanan & Servis</title>
+  <title>Cek Progres Pesanan — KabarJasa</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
- <style>
+  <style>
     html, body { background-color: #E6ECE8 !important; color: #26322C; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
     html::before {
       content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -26,54 +26,58 @@
     .btn-sage:hover { background-color: #496353; color: #FFFFFF; }
     .step-badge { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; background-color: #E3ECE7; color: #5C6F64; }
     .step-active { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25); }
+    .badge-kategori { background-color: #E3ECE7; color: #3D5245; font-weight: 600; }
     .img-preview { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #D5E2DB; background-color: #EDF3F0; }
   </style>
 </head>
 <body>
-  
+
 <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
   <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center">
     <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
     <a href="index.html" class="btn btn-outline-secondary btn-sm px-3 fw-semibold" style="border-radius: 8px;">← Beranda</a>
   </div>
 </nav>
-  
+
 <div class="container py-4 py-md-5" style="max-width: 680px;">
   <div class="text-center mb-4">
     <h4 class="fw-bold mb-1" style="color: #3D5245;">Cek Progres Pesanan</h4>
-    <p class="text-muted small mb-0">Masukkan kode nota untuk melihat status & bukti foto pengerjaan</p>
+    <p class="text-muted small mb-0">Masukkan kode nota untuk melihat status &amp; bukti foto pengerjaan</p>
   </div>
-  
+
   <div class="card-custom p-3 p-md-4 mb-4">
     <form id="formCari" class="d-flex gap-2">
-      <input type="text" id="inputNota" class="form-control form-control-lg" placeholder="Contoh: SRV-101" required>
+      <input type="text" id="inputNota" class="form-control form-control-lg" placeholder="Contoh: SRV-101, LND-101, JHT-101" required>
       <button type="submit" class="btn btn-sage px-4 fw-semibold">Cek</button>
     </form>
   </div>
-  
+
   <div id="pesanInfo" class="text-center text-muted small my-4 d-none"></div>
-  
+
   <div id="hasilContainer" class="card-custom p-3 p-md-4 d-none">
-    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+    <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-3 mb-3">
       <div>
-        <span class="text-muted small d-block">Kode Nota: <strong id="tampilNota"></strong></span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="text-muted small">Kode Nota: <strong id="tampilNota"></strong></span>
+          <span class="badge badge-kategori rounded-pill" id="tampilKategori"></span>
+        </div>
         <h5 class="fw-bold mb-0 mt-1" id="tampilBarang"></h5>
         <span class="text-muted small" id="tampilPelanggan"></span>
       </div>
-      <span class="badge bg-success fs-6 px-3 py-2" id="tampilStatusBadge"></span>
+      <span class="badge bg-secondary px-3 py-2" id="tampilStatusBadge"></span>
     </div>
-    
+
     <div class="d-flex justify-content-between text-center my-3 gap-1">
       <div id="step1" class="step-badge flex-fill">1. Diterima</div>
       <div id="step2" class="step-badge flex-fill">2. Diproses</div>
       <div id="step3" class="step-badge flex-fill">3. Siap Diambil</div>
     </div>
-    
+
     <div class="p-3 rounded-3 mb-3" style="background-color: #EDF3F0;">
       <span class="text-muted small d-block mb-1">Catatan Teknisi / Pengelola:</span>
       <p class="mb-0 fw-medium" id="tampilCatatan">-</p>
     </div>
-    
+
     <div class="row g-2 mt-2 text-center">
       <div class="col-4">
         <span class="text-muted small d-block mb-1 fw-semibold">1. Awal</span>
@@ -89,7 +93,7 @@
       </div>
     </div>
   </div>
- </div>
+</div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -108,7 +112,34 @@
   const db = getFirestore(app);
   const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='300' height='180'%3E%3Crect fill='%23E3ECE7' width='300' height='180'/%3E%3Ctext fill='%235C6F64' font-family='sans-serif' font-size='14' dy='5' text-anchor='middle' x='150' y='90'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 
- async function cariPesanan(kode) {
+  const LABEL_KATEGORI = {
+    SRV: "Servis & Bengkel",
+    LND: "Laundry & Cuci Sepatu",
+    JHT: "Jahit & Konveksi",
+    PRT: "Studio & Percetakan"
+  };
+
+  function deteksiKategori(data, kodeNota) {
+    if (data.nama_kategori) return data.nama_kategori;
+    const kode = String(kodeNota || data.kode_nota || "").toUpperCase();
+    if (kode.startsWith("LND-")) return LABEL_KATEGORI.LND;
+    if (kode.startsWith("JHT-")) return LABEL_KATEGORI.JHT;
+    if (kode.startsWith("PRT-")) return LABEL_KATEGORI.PRT;
+    return LABEL_KATEGORI.SRV;
+  }
+
+  function terapkanWarnaBadgeStatus(el, status) {
+    el.className = "badge px-3 py-2";
+    if (status === "Siap Diambil") {
+      el.classList.add("bg-success");
+    } else if (status === "Diproses") {
+      el.classList.add("bg-warning", "text-dark");
+    } else {
+      el.classList.add("bg-secondary");
+    }
+  }
+
+  async function cariPesanan(kode) {
     const kodeBersih = kode.trim().toUpperCase();
     const infoEl = document.getElementById('pesanInfo');
     const hasilEl = document.getElementById('hasilContainer');
@@ -117,14 +148,18 @@
     infoEl.classList.remove('d-none');
     hasilEl.classList.add('d-none');
 
-   try {
+    try {
       const docSnap = await getDoc(doc(db, "pesanan", kodeBersih));
       if (docSnap.exists()) {
         const data = docSnap.data();
+        const statusEl = document.getElementById('tampilStatusBadge');
+
         document.getElementById('tampilNota').textContent = kodeBersih;
+        document.getElementById('tampilKategori').textContent = deteksiKategori(data, kodeBersih);
         document.getElementById('tampilBarang').textContent = data.nama_barang;
         document.getElementById('tampilPelanggan').textContent = "Pelanggan: " + data.nama_pelanggan;
-        document.getElementById('tampilStatusBadge').textContent = data.status;
+        statusEl.textContent = data.status;
+        terapkanWarnaBadgeStatus(statusEl, data.status);
         document.getElementById('tampilCatatan').textContent = data.catatan_teknisi || "Sedang dalam antrean pengerjaan.";
 
         ['step1', 'step2', 'step3'].forEach(id => document.getElementById(id).classList.remove('step-active'));
