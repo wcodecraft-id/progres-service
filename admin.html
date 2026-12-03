@@ -58,19 +58,28 @@
   <div class="card-custom p-3 p-md-4 mb-4">
     <h6 class="fw-bold mb-3">Tambah Pesanan Baru</h6>
     <form id="formTambah" class="row g-3">
-      <div class="col-md-3">
+      <div class="col-md-6 col-lg-3">
+        <label class="form-label small text-muted mb-1">Kategori Usaha</label>
+        <select id="kategoriUsaha" class="form-select" required>
+          <option value="SRV" selected>Servis & Bengkel (SRV)</option>
+          <option value="LND">Laundry & Cuci Sepatu (LND)</option>
+          <option value="JHT">Jahit & Konveksi (JHT)</option>
+          <option value="PRT">Studio & Percetakan (PRT)</option>
+        </select>
+      </div>
+      <div class="col-md-6 col-lg-3">
         <label class="form-label small text-muted mb-1">Nama Pelanggan</label>
         <input type="text" id="namaPelanggan" class="form-control" placeholder="Contoh: Eko Prasetyo" required>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-4 col-lg-2">
         <label class="form-label small text-muted mb-1">No. WhatsApp (628...)</label>
         <input type="text" id="noWa" class="form-control" placeholder="628123456789" required>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-4 col-lg-2">
         <label class="form-label small text-muted mb-1">Nama Barang / Jasa</label>
         <input type="text" id="namaBarang" class="form-control" placeholder="Servis Laptop Asus" required>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-4 col-lg-2">
         <label class="form-label small text-muted mb-1">Foto Awal (Before)</label>
         <input type="file" id="fileBefore" class="form-control" accept="image/*" capture="environment">
       </div>
@@ -140,6 +149,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-<script type="module" src="admin.js?v=22"></script>
+<script type="module" src="admin.js?v=23"></script>
 </body>
-</html>
+  </html>
+  
