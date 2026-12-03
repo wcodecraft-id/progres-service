@@ -16,6 +16,13 @@ const modalUpdate = new bootstrap.Modal(document.getElementById('modalUpdate'));
 let semuaData = [];
 const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
+const LABEL_KATEGORI = {
+  SRV: "Servis & Bengkel",
+  LND: "Laundry & Cuci Sepatu",
+  JHT: "Jahit & Konveksi",
+  PRT: "Studio & Percetakan"
+};
+
 function prosesFotoRingan(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -37,13 +44,36 @@ function prosesFotoRingan(file) {
   });
 }
 
+function buatKodeNotaUnik(prefix) {
+  const bersih = (prefix || "SRV").toUpperCase().replace(/[^A-Z]/g, "") || "SRV";
+  let kode = "";
+  let percobaan = 0;
+  do {
+    const angka = Math.floor(100 + Math.random() * 900);
+    kode = `${bersih}-${angka}`;
+    percobaan++;
+  } while (semuaData.some(d => d.kode_nota === kode) && percobaan < 20);
+  return kode;
+}
+
+function deteksiKategori(item) {
+  if (item.nama_kategori) return item.nama_kategori;
+  const kode = String(item.kode_nota || "").toUpperCase();
+  if (kode.startsWith("LND-")) return LABEL_KATEGORI.LND;
+  if (kode.startsWith("JHT-")) return LABEL_KATEGORI.JHT;
+  if (kode.startsWith("PRT-")) return LABEL_KATEGORI.PRT;
+  return LABEL_KATEGORI.SRV;
+}
+
 document.getElementById('formTambah').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('btnSimpanBaru');
   btn.disabled = true; btn.textContent = "Menyimpan...";
 
   try {
-    const kodeNota = "SRV-" + Math.floor(100 + Math.random() * 900);
+    const selectKat = document.getElementById('kategoriUsaha');
+    const kategori = selectKat ? selectKat.value : "SRV";
+    const kodeNota = buatKodeNotaUnik(kategori);
     const inputFile = document.getElementById('fileBefore');
     const file = inputFile.files.length > 0 ? inputFile.files.item(0) : null;
     let base64Before = "";
@@ -51,6 +81,8 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
 
     await setDoc(doc(db, "pesanan", kodeNota), {
       kode_nota: kodeNota,
+      kategori_usaha: kategori,
+      nama_kategori: LABEL_KATEGORI[kategori] || LABEL_KATEGORI.SRV,
       nama_pelanggan: document.getElementById('namaPelanggan').value,
       no_wa: document.getElementById('noWa').value.replace(/[^0-9]/g, ''),
       nama_barang: document.getElementById('namaBarang').value,
@@ -106,6 +138,7 @@ function renderDaftar(dataList) {
   container.innerHTML = dataList.map(item => {
     const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
     const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
+    const labelKategori = deteksiKategori(item);
 
     return `
       <div class="row-item p-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
@@ -116,7 +149,7 @@ function renderDaftar(dataList) {
               <span class="fw-bold">${item.kode_nota} — ${item.nama_pelanggan}</span>
               <span class="badge ${badgeColor}">${item.status}</span>
             </div>
-            <span class="small text-muted d-block text-truncate">${item.nama_barang}</span>
+            <span class="small text-muted d-block text-truncate">${labelKategori} • ${item.nama_barang}</span>
           </div>
         </div>
         <div class="d-flex gap-2">
@@ -130,7 +163,7 @@ function renderDaftar(dataList) {
 }
 
 document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
-const btnWa = e.target.closest('.btn-wa');
+  const btnWa = e.target.closest('.btn-wa');
   if (btnWa) {
     const item = semuaData.find(d => d.kode_nota === btnWa.getAttribute('data-id'));
     if (!item) return;
@@ -142,7 +175,7 @@ const btnWa = e.target.closest('.btn-wa');
     window.open(buatLinkWa(item), '_blank', 'noopener,noreferrer');
     return;
   }
-    
+
   const btnEdit = e.target.closest('.btn-edit');
   if (btnEdit) {
     const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
@@ -206,6 +239,10 @@ document.getElementById('btnSimpanUpdate').addEventListener('click', async () =>
 
 document.getElementById('cariNama').addEventListener('input', (e) => {
   const kata = e.target.value.toLowerCase();
-  renderDaftar(semuaData.filter(d => d.nama_pelanggan.toLowerCase().includes(kata) || d.kode_nota.toLowerCase().includes(kata)));
+  renderDaftar(semuaData.filter(d => {
+    const nama = (d.nama_pelanggan || "").toLowerCase();
+    const kode = (d.kode_nota || "").toLowerCase();
+    const kat = deteksiKategori(d).toLowerCase();
+    return nama.includes(kata) || kode.includes(kata) || kat.includes(kata);
+  }));
 });
-
