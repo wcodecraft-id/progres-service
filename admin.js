@@ -247,6 +247,4 @@ document.getElementById('cariNama').addEventListener('input', (e) => {
     return nama.includes(kata) || kode.includes(kata) || kat.includes(kata);
   }));
 });
-cludes(kata) || kode.includes(kata) || kat.includes(kata);
-  }));
-});
+                     
