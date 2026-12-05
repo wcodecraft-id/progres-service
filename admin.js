@@ -12,9 +12,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const NAMA_KOLEKSI = "pesanan";
 const modalUpdate = new bootstrap.Modal(document.getElementById('modalUpdate'));
 let semuaData = [];
-const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
+const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
 const LABEL_KATEGORI = {
   SRV: "Servis & Bengkel",
@@ -79,7 +80,7 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
     let base64Before = "";
     if (file) base64Before = await prosesFotoRingan(file);
 
-    await setDoc(doc(db, "pesanan", kodeNota), {
+    await setDoc(doc(db, NAMA_KOLEKSI, kodeNota), {
       kode_nota: kodeNota,
       kategori_usaha: kategori,
       nama_kategori: LABEL_KATEGORI[kategori] || LABEL_KATEGORI.SRV,
@@ -103,7 +104,7 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
   }
 });
 
-onSnapshot(query(collection(db, "pesanan"), orderBy("waktu_buat", "desc")), (snapshot) => {
+onSnapshot(query(collection(db, NAMA_KOLEKSI), orderBy("waktu_buat", "desc")), (snapshot) => {
   semuaData = snapshot.docs.map(d => d.data());
   renderDaftar(semuaData);
 }, (err) => {
@@ -201,7 +202,7 @@ document.getElementById('daftarPesanan').addEventListener('click', async (e) => 
       btnHapus.disabled = true;
       btnHapus.textContent = "Menghapus...";
       try {
-        await deleteDoc(doc(db, "pesanan", kode));
+        await deleteDoc(doc(db, NAMA_KOLEKSI, kode));
       } catch (err) {
         alert("Gagal menghapus data: " + err.message);
         btnHapus.disabled = false;
@@ -228,7 +229,7 @@ document.getElementById('btnSimpanUpdate').addEventListener('click', async () =>
     const inAfter = document.getElementById('fileAfter');
     if (inAfter.files.length > 0) updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
 
-    await updateDoc(doc(db, "pesanan", kode), updateData);
+    await updateDoc(doc(db, NAMA_KOLEKSI, kode), updateData);
     modalUpdate.hide();
   } catch (err) {
     alert("Gagal memperbarui: " + err.message);
@@ -244,5 +245,8 @@ document.getElementById('cariNama').addEventListener('input', (e) => {
     const kode = (d.kode_nota || "").toLowerCase();
     const kat = deteksiKategori(d).toLowerCase();
     return nama.includes(kata) || kode.includes(kata) || kat.includes(kata);
+  }));
+});
+cludes(kata) || kode.includes(kata) || kat.includes(kata);
   }));
 });
