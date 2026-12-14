@@ -59,8 +59,6 @@
       position: relative;
       z-index: 3;
       box-shadow: 15px 0 40px rgba(30, 41, 34, 0.08);
-      
-      /* TRANSISI GRADASI HALUS KE KANAN (MENGHILANGKAN GARIS TAJAM) */
       border-right: 1px solid rgba(255, 255, 255, 0.6);
       mask-image: linear-gradient(to right, #000 96%, transparent 100%);
       -webkit-mask-image: linear-gradient(to right, #000 96%, transparent 100%);
@@ -195,9 +193,9 @@
     }
 
     .btn-sage {
-      background-color: var(--sage-primary);
+      background-color: #5B7A67;
       color: #FFFFFF;
-      border: 1px solid var(--sage-primary);
+      border: 1px solid #5B7A67;
       padding: 11px 20px;
       border-radius: 10px;
       font-weight: 600;
@@ -244,31 +242,31 @@
       color: var(--sage-dark);
     }
 
-    /* RESPONSIVE UNTUK HP (TETAP MENAMPILKAN VISUAL SECARA ESTETIK) */
+    /* RESPONSIVE UNTUK HP: PANEL LOGIN DI ATAS, ANIMASI FOTO DI BAWAH */
     @media (max-width: 991px) {
       .login-wrapper {
         flex-direction: column;
         justify-content: flex-start;
         padding: 1.25rem;
+        background: linear-gradient(180deg, #F5F8F6 0%, #E3ECE7 45%, #8EA998 75%, #2B3B31 100%);
       }
 
       .login-left {
+        order: 1; /* Panel form login di atas */
         max-width: 100%;
         width: 100%;
         border-radius: 18px;
         border-right: none;
         mask-image: none;
         -webkit-mask-image: none;
-        padding: 2rem 1.5rem;
+        padding: 1.75rem 1.4rem;
         box-shadow: 0 10px 30px rgba(24, 34, 28, 0.08);
-        order: 2; /* Form diletakkan di bawah */
-        margin-top: 1rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.5rem;
       }
 
       .login-right {
-        order: 1; /* Visual ditaruh di bagian atas */
-        padding: 1.5rem 0.5rem 1rem 0.5rem;
+        order: 2; /* Animasi foto di bawah panel pengelola */
+        padding: 1.25rem 0.5rem 1.75rem 0.5rem;
         flex: none;
         width: 100%;
       }
@@ -282,13 +280,13 @@
       }
 
       .badge-top {
-        top: -10px;
-        left: 5px;
+        top: -12px;
+        left: 6px;
       }
 
       .badge-bottom {
-        bottom: -10px;
-        right: 5px;
+        bottom: -12px;
+        right: 6px;
       }
     }
   </style>
@@ -297,7 +295,7 @@
 
 <div class="login-wrapper">
   
-  <!-- SISI KIRI: Form Login -->
+  <!-- SISI KIRI (ATAS DI HP): Form Login -->
   <div class="login-left">
     
     <!-- Top Brand Header -->
@@ -372,7 +370,7 @@
 
   </div>
 
-  <!-- SISI KANAN: Visual & Foto Bergerak -->
+  <!-- SISI KANAN (BAWAH DI HP): Visual & Foto Bergerak -->
   <div class="login-right">
     <div class="glow-overlay"></div>
 
@@ -473,7 +471,6 @@
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // Login sukses -> arahkan ke halaman dasbor utama
       window.location.href = 'admin.html';
     } catch (error) {
       console.error(error);
