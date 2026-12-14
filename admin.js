@@ -1,16 +1,26 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
-    authDomain: "progres-service.firebaseapp.com",
-    projectId: "progres-service",
-    storageBucket: "progres-service.firebasestorage.app",
-    messagingSenderId: "726589505329",
-    appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
+  apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
+  authDomain: "progres-service.firebaseapp.com",
+  projectId: "progres-service",
+  storageBucket: "progres-service.firebasestorage.app",
+  messagingSenderId: "726589505329",
+  appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const NAMA_KOLEKSI = "pesanan";
 const modalUpdate = new bootstrap.Modal(document.getElementById('modalUpdate'));
@@ -24,17 +34,33 @@ const LABEL_KATEGORI = {
   PRT: "Studio & Percetakan"
 };
 
+function escapeHtml(teks) {
+  return String(teks ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function prosesFotoRingan(file) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) {
+      reject(new Error("File yang dipilih harus berupa gambar."));
+      return;
+    }
+
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
     reader.onload = (e) => {
       const img = new Image();
+      img.onerror = () => reject(new Error("Format gambar tidak dapat diproses."));
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const maxW = 500;
         const scale = img.width > maxW ? maxW / img.width : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL('image/jpeg', 0.6));
@@ -66,10 +92,23 @@ function deteksiKategori(item) {
   return LABEL_KATEGORI.SRV;
 }
 
+function filterData(kataKunci) {
+  const kata = (kataKunci || "").trim().toLowerCase();
+  if (!kata) return semuaData;
+  return semuaData.filter(d => {
+    const nama = (d.nama_pelanggan || "").toLowerCase();
+    const kode = (d.kode_nota || "").toLowerCase();
+    const barang = (d.nama_barang || "").toLowerCase();
+    const kat = deteksiKategori(d).toLowerCase();
+    return nama.includes(kata) || kode.includes(kata) || barang.includes(kata) || kat.includes(kata);
+  });
+}
+
 document.getElementById('formTambah').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('btnSimpanBaru');
-  btn.disabled = true; btn.textContent = "Menyimpan...";
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
 
   try {
     const selectKat = document.getElementById('kategoriUsaha');
@@ -78,15 +117,17 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
     const inputFile = document.getElementById('fileBefore');
     const file = inputFile.files.length > 0 ? inputFile.files.item(0) : null;
     let base64Before = "";
-    if (file) base64Before = await prosesFotoRingan(file);
+    if (file) {
+      base64Before = await prosesFotoRingan(file);
+    }
 
     await setDoc(doc(db, NAMA_KOLEKSI, kodeNota), {
       kode_nota: kodeNota,
       kategori_usaha: kategori,
       nama_kategori: LABEL_KATEGORI[kategori] || LABEL_KATEGORI.SRV,
-      nama_pelanggan: document.getElementById('namaPelanggan').value,
+      nama_pelanggan: document.getElementById('namaPelanggan').value.trim(),
       no_wa: document.getElementById('noWa').value.replace(/[^0-9]/g, ''),
-      nama_barang: document.getElementById('namaBarang').value,
+      nama_barang: document.getElementById('namaBarang').value.trim(),
       status: "Diterima",
       catatan_teknisi: "Pesanan telah diterima dan masuk antrean.",
       foto_before: base64Before,
@@ -100,15 +141,17 @@ document.getElementById('formTambah').addEventListener('submit', async (e) => {
   } catch (err) {
     alert("Gagal menyimpan: " + err.message);
   } finally {
-    btn.disabled = false; btn.textContent = "Simpan Pesanan";
+    btn.disabled = false;
+    btn.textContent = "Simpan Pesanan";
   }
 });
 
 onSnapshot(query(collection(db, NAMA_KOLEKSI), orderBy("waktu_buat", "desc")), (snapshot) => {
   semuaData = snapshot.docs.map(d => d.data());
-  renderDaftar(semuaData);
+  const kataCari = document.getElementById('cariNama').value;
+  renderDaftar(filterData(kataCari));
 }, (err) => {
-  document.getElementById('daftarPesanan').innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${err.message}</div>`;
+  document.getElementById('daftarPesanan').innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
 });
 
 function formatNoWa(no) {
@@ -132,12 +175,14 @@ function buatLinkWa(item) {
 function renderDaftar(dataList) {
   const container = document.getElementById('daftarPesanan');
   if (dataList.length === 0) {
-    container.innerHTML = `<div class="text-center text-muted py-4">Belum ada data pesanan.</div>`;
+    container.innerHTML = `<div class="text-center text-muted py-4">Belum ada data pesanan yang cocok.</div>`;
     return;
   }
 
   container.innerHTML = dataList.map(item => {
-    const badgeColor = item.status === 'Siap Diambil' ? 'bg-success' : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
+    const badgeColor = item.status === 'Siap Diambil'
+      ? 'bg-success'
+      : (item.status === 'Diproses' ? 'bg-warning text-dark' : 'bg-secondary');
     const thumb = item.foto_after || item.foto_proses || item.foto_before || imgKosong;
     const labelKategori = deteksiKategori(item);
 
@@ -147,16 +192,16 @@ function renderDaftar(dataList) {
           <img src="${thumb}" class="thumb-img" alt="Foto">
           <div class="overflow-hidden">
             <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="fw-bold">${item.kode_nota} — ${item.nama_pelanggan}</span>
-              <span class="badge ${badgeColor}">${item.status}</span>
+              <span class="fw-bold">${escapeHtml(item.kode_nota)} — ${escapeHtml(item.nama_pelanggan)}</span>
+              <span class="badge ${badgeColor}">${escapeHtml(item.status)}</span>
             </div>
-            <span class="small text-muted d-block text-truncate">${labelKategori} • ${item.nama_barang}</span>
+            <span class="small text-muted d-block text-truncate">${escapeHtml(labelKategori)} • ${escapeHtml(item.nama_barang)}</span>
           </div>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-id="${item.kode_nota}">Kirim WA</button>
-          <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${item.kode_nota}">Update Detail</button>
-          <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${item.kode_nota}" data-nama="${item.nama_pelanggan}">Hapus</button>
+          <button type="button" class="btn btn-outline-success btn-sm w-100 text-nowrap btn-wa" data-id="${escapeHtml(item.kode_nota)}">Kirim WA</button>
+          <button type="button" class="btn btn-outline-dark btn-sm w-100 text-nowrap btn-edit" data-id="${escapeHtml(item.kode_nota)}">Update Detail</button>
+          <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap btn-hapus" data-id="${escapeHtml(item.kode_nota)}" data-nama="${escapeHtml(item.nama_pelanggan)}">Hapus</button>
         </div>
       </div>
     `;
@@ -214,37 +259,36 @@ document.getElementById('daftarPesanan').addEventListener('click', async (e) => 
 
 document.getElementById('btnSimpanUpdate').addEventListener('click', async () => {
   const btn = document.getElementById('btnSimpanUpdate');
-  btn.disabled = true; btn.textContent = "Menyimpan...";
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
   const kode = document.getElementById('editNotaId').value;
 
   try {
     const updateData = {
       status: document.getElementById('editStatus').value,
-      catatan_teknisi: document.getElementById('editCatatan').value
+      catatan_teknisi: document.getElementById('editCatatan').value.trim()
     };
 
     const inProses = document.getElementById('fileProses');
-    if (inProses.files.length > 0) updateData.foto_proses = await prosesFotoRingan(inProses.files.item(0));
+    if (inProses.files.length > 0) {
+      updateData.foto_proses = await prosesFotoRingan(inProses.files.item(0));
+    }
 
     const inAfter = document.getElementById('fileAfter');
-    if (inAfter.files.length > 0) updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
+    if (inAfter.files.length > 0) {
+      updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
+    }
 
     await updateDoc(doc(db, NAMA_KOLEKSI, kode), updateData);
     modalUpdate.hide();
   } catch (err) {
     alert("Gagal memperbarui: " + err.message);
   } finally {
-    btn.disabled = false; btn.textContent = "Simpan Perubahan";
+    btn.disabled = false;
+    btn.textContent = "Simpan Perubahan";
   }
 });
 
 document.getElementById('cariNama').addEventListener('input', (e) => {
-  const kata = e.target.value.toLowerCase();
-  renderDaftar(semuaData.filter(d => {
-    const nama = (d.nama_pelanggan || "").toLowerCase();
-    const kode = (d.kode_nota || "").toLowerCase();
-    const kat = deteksiKategori(d).toLowerCase();
-    return nama.includes(kata) || kode.includes(kata) || kat.includes(kata);
-  }));
+  renderDaftar(filterData(e.target.value));
 });
-                     
