@@ -341,7 +341,7 @@
         <strong class="d-block" style="font-size: 0.92rem;">Bantuan & Masukan</strong>
         <small style="font-size: 0.75rem; opacity: 0.9;">Sampaikan bug, saran, atau pertanyaan</small>
       </div>
-      <button type="button" id="btnCloseCs" class="btn-close btn-close-white btn-sm"></button>
+      <button type="button" id="btnCloseCs" class="btn-close btn-close-white btn-sm" aria-label="Tutup"></button>
     </div>
     <form id="formCs" class="p-3">
       <div class="mb-2">
@@ -354,7 +354,7 @@
         </select>
       </div>
       <div class="mb-2">
-        <input type="text" id="csPengirim" class="form-control form-control-sm" placeholder="Masukkan Email Anda" required>
+        <input type="email" id="csPengirim" class="form-control form-control-sm" placeholder="Masukkan Email Anda" required>
       </div>
       <div class="mb-2">
         <textarea id="csPesan" class="form-control form-control-sm" rows="3" placeholder="Tulis pesan, bug, atau saran Anda..." required></textarea>
@@ -372,8 +372,10 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/xaeogylo";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
@@ -384,8 +386,7 @@
     appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
   };
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const chatBox = document.getElementById('csChatBox');
   const hint = document.getElementById('csBubbleHint');
@@ -408,12 +409,12 @@
     btn.textContent = "Mengirim...";
 
     const kategori = document.getElementById('csKategori').value;
-    const pengirim = document.getElementById('csPengirim').value || "Anonim";
-    const pesan = document.getElementById('csPesan').value;
+    const pengirim = document.getElementById('csPengirim').value.trim() || "Anonim";
+    const pesan = document.getElementById('csPesan').value.trim();
 
     try {
-      // 1. Kirim notifikasi langsung ke Email Developer
-      const resEmail = await fetch("https://formspree.io/f/xaeogylo", {
+      // 1. Kirim notifikasi langsung ke Email Pengelola / Developer via Formspree
+      const resEmail = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
@@ -424,15 +425,21 @@
         })
       });
 
-      if (!resEmail.ok) throw new Error("Gagal mengirim notifikasi email.");
+      if (!resEmail.ok) {
+        throw new Error("Gagal mengirim notifikasi email.");
+      }
 
       // 2. Simpan juga sebagai arsip di Firebase Firestore
-      await addDoc(collection(db, "pesan_cs"), {
-        kategori: kategori,
-        pengirim: pengirim,
-        pesan: pesan,
-        waktu: Date.now()
-      });
+      try {
+        await addDoc(collection(db, "pesan_cs"), {
+          kategori: kategori,
+          pengirim: pengirim,
+          pesan: pesan,
+          waktu: Date.now()
+        });
+      } catch (firestoreErr) {
+        console.warn("Arsip Firestore gagal disimpan:", firestoreErr);
+      }
 
       document.getElementById('formCs').reset();
       document.getElementById('csSukses').classList.remove('d-none');
@@ -446,5 +453,4 @@
   });
 </script>
 </body>
-  </html>
-  
+</html>
