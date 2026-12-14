@@ -48,6 +48,23 @@ Cocok digunakan untuk berbagai jenis usaha jasa seperti:
 
 ---
 
+## Contoh Skenario Penggunaan (Simulasi / Demo)
+
+Agar lebih mudah dipahami saat pertama kali mencoba, berikut contoh alur dari pencatatan admin hingga pengecekan oleh pelanggan:
+
+1. **Contoh Pesanan Servis (`SRV-101`) — Tahap Diproses**
+   - Admin menambahkan pesanan baru untuk pelanggan contoh dengan barang/jasa *"Servis Laptop Asus"*.
+   - Status diubah menjadi **Diproses**, dilengkapi catatan teknisi seperti *"Pembersihan debu kipas dan penggantian pasta pendingin sedang berjalan"*, serta foto awal/proses.
+   - Pelanggan membuka halaman **Cek Progres Pesanan**, mengetik `SRV-101`, lalu melihat progres sudah di tahap **2. Diproses** beserta catatan dan fotonya.
+
+2. **Contoh Pesanan Laundry/Sepatu (`LND-101`) — Tahap Siap Diambil**
+   - Admin memperbarui status menjadi **Siap Diambil**, menambahkan catatan *"Sepatu sudah bersih dan dikeringkan, bisa diambil di kasir"*, lalu mengunggah foto akhir.
+   - Admin menekan tombol **Kirim WA** agar pelanggan menerima pesan progres beserta tautan cek nota.
+
+> **Catatan:** Data contoh sebaiknya menggunakan nama dan nomor dummy/simulasi, lalu diganti atau dihapus saat mulai mencatat pesanan pelanggan sungguhan.
+
+---
+
 ## Teknologi yang Digunakan
 
 - **HTML, CSS, dan JavaScript** untuk tampilan dan interaksi halaman web.
