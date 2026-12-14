@@ -327,7 +327,7 @@
         <div class="mb-3">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <label for="password" class="form-label small fw-semibold text-secondary mb-0">Kata Sandi</label>
-            <a href="#" class="small text-decoration-none" style="color: var(--sage-primary); font-size: 0.78rem;" onclick="alert('Silakan hubungi pemilik usaha / super admin untuk reset sandi.')">Lupa sandi?</a>
+            <a href="#" id="btnLupaSandi" class="small text-decoration-none" style="color: var(--sage-primary); font-size: 0.78rem;">Lupa sandi?</a>
           </div>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-lock"></i></span>
@@ -340,7 +340,7 @@
 
         <div class="mb-4 d-flex align-items-center justify-content-between">
           <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="rememberMe" style="cursor: pointer;">
+            <input class="form-check-input" type="checkbox" id="rememberMe" checked style="cursor: pointer;">
             <label class="form-check-label small text-secondary" for="rememberMe" style="cursor: pointer; user-select: none;">
               Ingat saya di perangkat ini
             </label>
@@ -414,7 +414,14 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import {
+    getAuth,
+    setPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
@@ -445,7 +452,50 @@
   const form = document.getElementById('formLogin');
   const btnLogin = document.getElementById('btnLogin');
   const alertEl = document.getElementById('alertLogin');
+  const btnLupaSandi = document.getElementById('btnLupaSandi');
+  const rememberMe = document.getElementById('rememberMe');
 
+  function tampilkanPesan(pesan, tipe = 'danger') {
+    alertEl.className = `alert alert-${tipe} py-2 px-3 small rounded-3`;
+    alertEl.textContent = pesan;
+  }
+
+  // Kirim tautan reset password via email
+  btnLupaSandi.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+
+    if (!email) {
+      tampilkanPesan('Masukkan alamat email admin terlebih dahulu pada kolom di atas, lalu klik Lupa sandi.', 'warning');
+      document.getElementById('email').focus();
+      return;
+    }
+
+    const teksAsli = btnLupaSandi.textContent;
+    btnLupaSandi.textContent = 'Mengirim...';
+    btnLupaSandi.style.pointerEvents = 'none';
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      tampilkanPesan(`Tautan reset kata sandi telah dikirim ke ${email}. Silakan cek kotak masuk atau folder spam email Anda.`, 'success');
+    } catch (error) {
+      console.error(error);
+      let pesanError = 'Gagal mengirim tautan reset kata sandi.';
+      if (error.code === 'auth/invalid-email') {
+        pesanError = 'Format alamat email tidak valid.';
+      } else if (error.code === 'auth/user-not-found') {
+        pesanError = 'Email tersebut tidak terdaftar sebagai admin.';
+      } else if (error.code === 'auth/too-many-requests') {
+        pesanError = 'Terlalu banyak permintaan. Silakan tunggu beberapa saat lalu coba lagi.';
+      }
+      tampilkanPesan(pesanError, 'danger');
+    } finally {
+      btnLupaSandi.textContent = teksAsli;
+      btnLupaSandi.style.pointerEvents = '';
+    }
+  });
+
+  // Proses login
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -460,18 +510,19 @@
     alertEl.classList.add('d-none');
 
     try {
+      const persistence = rememberMe.checked ? browserLocalPersistence : browserSessionPersistence;
+      await setPersistence(auth, persistence);
       await signInWithEmailAndPassword(auth, email, password);
       window.location.href = 'admin.html';
     } catch (error) {
       console.error(error);
       let pesanError = 'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-        pesanError = 'Email atau kata sandi salah. Silakan coba lagi.';
+        pesanError = 'Email atau kata sandi salah. Silakan coba lagi atau klik "Lupa sandi?".';
       } else if (error.code === 'auth/too-many-requests') {
         pesanError = 'Terlalu banyak percobaan masuk yang gagal. Silakan tunggu beberapa saat.';
       }
-      alertEl.textContent = pesanError;
-      alertEl.classList.remove('d-none');
+      tampilkanPesan(pesanError, 'danger');
       btnLogin.disabled = false;
       btnLogin.innerHTML = `
         <span>Masuk ke Dasbor</span>
