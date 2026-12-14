@@ -340,7 +340,7 @@
 
         <div class="mb-4 d-flex align-items-center justify-content-between">
           <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="rememberMe" checked style="cursor: pointer;">
+            <input class="form-check-input" type="checkbox" id="rememberMe" style="cursor: pointer;">
             <label class="form-check-label small text-secondary" for="rememberMe" style="cursor: pointer; user-select: none;">
               Ingat saya di perangkat ini
             </label>
@@ -413,9 +413,10 @@
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
     getAuth,
+    onAuthStateChanged,
     setPersistence,
     browserLocalPersistence,
     browserSessionPersistence,
@@ -432,12 +433,53 @@
     appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
   };
 
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
+
+  const KEY_REMEMBER = "kabarjasa_remember_me";
+  const KEY_EMAIL = "kabarjasa_remember_email";
 
   const toggleBtn = document.getElementById('togglePassword');
   const passwordInput = document.getElementById('password');
   const eyeIcon = document.getElementById('eyeIcon');
+  const emailInput = document.getElementById('email');
+  const rememberMe = document.getElementById('rememberMe');
+
+  // Pulihkan preferensi centang & email terakhir (jika pernah diaktifkan)
+  const tersimpanIngat = localStorage.getItem(KEY_REMEMBER);
+  if (tersimpanIngat === "true") {
+    rememberMe.checked = true;
+    const emailTersimpan = localStorage.getItem(KEY_EMAIL);
+    if (emailTersimpan) {
+      emailInput.value = emailTersimpan;
+    }
+  } else if (tersimpanIngat === "false") {
+    rememberMe.checked = false;
+  } else {
+    // Nilai bawaan saat pertama kali buka halaman ini
+    rememberMe.checked = true;
+  }
+
+  // Jika user melepas centang, langsung hapus email tersimpan agar konsisten
+  rememberMe.addEventListener('change', () => {
+    if (!rememberMe.checked) {
+      localStorage.setItem(KEY_REMEMBER, "false");
+      localStorage.removeItem(KEY_EMAIL);
+    } else {
+      localStorage.setItem(KEY_REMEMBER, "true");
+      const emailSaatIni = emailInput.value.trim();
+      if (emailSaatIni) {
+        localStorage.setItem(KEY_EMAIL, emailSaatIni);
+      }
+    }
+  });
+
+  // Jika sudah memiliki sesi aktif, langsung masuk ke dasbor admin
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      window.location.replace('admin.html');
+    }
+  });
 
   toggleBtn.addEventListener('click', () => {
     if (passwordInput.type === 'password') {
@@ -453,7 +495,6 @@
   const btnLogin = document.getElementById('btnLogin');
   const alertEl = document.getElementById('alertLogin');
   const btnLupaSandi = document.getElementById('btnLupaSandi');
-  const rememberMe = document.getElementById('rememberMe');
 
   function tampilkanPesan(pesan, tipe = 'danger') {
     alertEl.className = `alert alert-${tipe} py-2 px-3 small rounded-3`;
@@ -463,11 +504,11 @@
   // Kirim tautan reset password via email
   btnLupaSandi.addEventListener('click', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('email').value.trim();
+    const email = emailInput.value.trim();
 
     if (!email) {
       tampilkanPesan('Masukkan alamat email admin terlebih dahulu pada kolom di atas, lalu klik Lupa sandi.', 'warning');
-      document.getElementById('email').focus();
+      emailInput.focus();
       return;
     }
 
@@ -499,8 +540,9 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const pilihIngat = rememberMe.checked;
 
     btnLogin.disabled = true;
     btnLogin.innerHTML = `
@@ -510,10 +552,19 @@
     alertEl.classList.add('d-none');
 
     try {
-      const persistence = rememberMe.checked ? browserLocalPersistence : browserSessionPersistence;
+      const persistence = pilihIngat ? browserLocalPersistence : browserSessionPersistence;
       await setPersistence(auth, persistence);
       await signInWithEmailAndPassword(auth, email, password);
-      window.location.href = 'admin.html';
+
+      if (pilihIngat) {
+        localStorage.setItem(KEY_REMEMBER, "true");
+        localStorage.setItem(KEY_EMAIL, email);
+      } else {
+        localStorage.setItem(KEY_REMEMBER, "false");
+        localStorage.removeItem(KEY_EMAIL);
+      }
+
+      window.location.replace('admin.html');
     } catch (error) {
       console.error(error);
       let pesanError = 'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
