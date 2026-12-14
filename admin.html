@@ -209,15 +209,30 @@
         <form id="formGantiSandi">
           <div class="mb-3">
             <label for="sandiLama" class="form-label small text-muted mb-1">Kata Sandi Saat Ini</label>
-            <input type="password" id="sandiLama" class="form-control" required autocomplete="current-password">
+            <div class="input-group">
+              <input type="password" id="sandiLama" class="form-control" required autocomplete="current-password">
+              <button class="btn btn-outline-secondary toggle-sandi" type="button" data-target="sandiLama" aria-label="Tampilkan atau sembunyikan kata sandi saat ini" style="border-color: #dee2e6;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
           </div>
           <div class="mb-3">
             <label for="sandiBaru" class="form-label small text-muted mb-1">Kata Sandi Baru (minimal 6 karakter)</label>
-            <input type="password" id="sandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+            <div class="input-group">
+              <input type="password" id="sandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+              <button class="btn btn-outline-secondary toggle-sandi" type="button" data-target="sandiBaru" aria-label="Tampilkan atau sembunyikan kata sandi baru" style="border-color: #dee2e6;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
           </div>
           <div class="mb-3">
             <label for="konfirmasiSandiBaru" class="form-label small text-muted mb-1">Konfirmasi Kata Sandi Baru</label>
-            <input type="password" id="konfirmasiSandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+            <div class="input-group">
+              <input type="password" id="konfirmasiSandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+              <button class="btn btn-outline-secondary toggle-sandi" type="button" data-target="konfirmasiSandiBaru" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi baru" style="border-color: #dee2e6;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" id="btnSimpanSandi" class="btn btn-sage w-100 fw-semibold">Simpan Kata Sandi Baru</button>
         </form>
@@ -281,6 +296,36 @@
       console.error(err);
       alert('Gagal keluar dari sesi. Silakan coba lagi.');
     }
+  });
+
+  // Toggle tampilkan / sembunyikan sandi di modal ganti sandi
+  document.querySelectorAll('.toggle-sandi').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const inputEl = document.getElementById(targetId);
+      const iconEl = btn.querySelector('i');
+      if (!inputEl || !iconEl) return;
+
+      if (inputEl.type === 'password') {
+        inputEl.type = 'text';
+        iconEl.className = 'bi bi-eye-slash';
+      } else {
+        inputEl.type = 'password';
+        iconEl.className = 'bi bi-eye';
+      }
+    });
+  });
+
+  // Kembalikan semua input sandi ke mode tersembunyi saat modal ditutup
+  const modalGantiSandiEl = document.getElementById('modalGantiSandi');
+  modalGantiSandiEl.addEventListener('hidden.bs.modal', () => {
+    document.querySelectorAll('.toggle-sandi').forEach((btn) => {
+      const targetId = btn.getAttribute('data-target');
+      const inputEl = document.getElementById(targetId);
+      const iconEl = btn.querySelector('i');
+      if (inputEl) inputEl.type = 'password';
+      if (iconEl) iconEl.className = 'bi bi-eye';
+    });
   });
 
   // Ganti Kata Sandi Langsung di Dasbor
