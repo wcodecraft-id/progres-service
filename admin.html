@@ -24,9 +24,54 @@
     .navbar-custom { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #DCE5E0; box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04); }
     .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 576px) {
-      .navbar-brand { font-size: 1.15rem !important; }
+      .navbar-brand { font-size: 1.12rem !important; }
       .nav-btn { font-size: 0.75rem; padding: 5px 10px; }
     }
+
+    /* Avatar Profil Admin (Bisa Inisial atau Foto) */
+    .admin-profile-btn {
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background-color: #5B7A67;
+      color: #FFFFFF;
+      border: 1px solid #5B7A67;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+    .admin-profile-btn:hover,
+    .admin-profile-btn:focus {
+      background-color: #496353;
+      border-color: #496353;
+      color: #FFFFFF;
+    }
+    .admin-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .dropdown-menu-admin {
+      min-width: 230px;
+      border-radius: 14px;
+      border: 1px solid #DCE5E0;
+      box-shadow: 0 12px 28px rgba(24, 34, 28, 0.14);
+      padding: 0.4rem 0;
+      z-index: 1070;
+    }
+
     .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: 1px solid #5B7A67; }
     .btn-sage:hover { background-color: #496353; color: #FFFFFF; }
     .btn-outline-sage { border: 1px solid #5B7A67; color: #3D5245; background-color: transparent; }
@@ -78,26 +123,53 @@
   <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
     <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap gap-2">
       <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
+
       <div class="d-flex align-items-center gap-1 gap-md-2">
         <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">← Beranda</a>
         <a href="cek.html" target="_blank" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota ↗</a>
-        <button type="button" class="btn btn-outline-sage nav-btn fw-semibold" data-bs-toggle="modal" data-bs-target="#modalGantiSandi" title="Ganti Kata Sandi">
-          <i class="bi bi-key"></i> <span class="d-none d-sm-inline">Ganti Sandi</span>
-        </button>
-        <button type="button" id="btnLogout" class="btn btn-sage nav-btn fw-semibold">
-          <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Keluar</span>
-        </button>
+
+        <!-- Menu Profil Admin: Ganti Sandi & Keluar -->
+        <div class="dropdown">
+          <button
+            type="button"
+            class="admin-profile-btn dropdown-toggle"
+            id="btnProfilAdmin"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Menu Profil Pengelola"
+          >
+            <!-- Jika ingin memakai foto profil khusus, ganti isi #avatarAdmin menjadi:
+                 <img src="foto-admin.jpg" alt="Profil Admin" class="admin-avatar"> -->
+            <span id="avatarAdmin" class="admin-avatar">A</span>
+            <span class="d-none d-md-inline">Admin</span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-admin mt-2" aria-labelledby="btnProfilAdmin">
+            <li class="px-3 py-2 border-bottom">
+              <div class="text-muted" style="font-size: 0.7rem;">Akun Pengelola</div>
+              <div id="infoAdminEmail" class="small fw-semibold text-truncate" style="color: #3D5245;">Admin Aktif</div>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item py-2 small fw-medium" data-bs-toggle="modal" data-bs-target="#modalGantiSandi">
+                <i class="bi bi-key me-2" style="color: #5B7A67;"></i>Ganti Sandi
+              </button>
+            </li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <button type="button" id="btnLogout" class="dropdown-item py-2 small fw-medium text-danger">
+                <i class="bi bi-box-arrow-right me-2"></i>Keluar
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </nav>
 
   <div class="container py-4" style="max-width: 960px;">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 mb-3">
-      <div>
-        <h4 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Admin &amp; Teknisi</h4>
-        <p class="small mb-0 fw-medium" style="color: #3D5245;">Kelola pesanan baru, bukti foto progres, dan notifikasi WhatsApp pelanggan.</p>
-      </div>
-      <span id="infoAdminEmail" class="badge rounded-pill px-3 py-2 align-self-start align-self-sm-center" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.78rem;"></span>
+    <div class="mb-3">
+      <h4 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Admin &amp; Teknisi</h4>
+      <p class="small mb-0 fw-medium" style="color: #3D5245;">Kelola pesanan baru, bukti foto progres, dan notifikasi WhatsApp pelanggan.</p>
     </div>
 
     <div class="card-custom p-3 p-md-4 mb-4">
@@ -268,6 +340,7 @@
   const authGate = document.getElementById('authGate');
   const adminContent = document.getElementById('adminContent');
   const infoAdminEmail = document.getElementById('infoAdminEmail');
+  const avatarAdmin = document.getElementById('avatarAdmin');
   const btnLogout = document.getElementById('btnLogout');
   let adminModuleLoaded = false;
 
@@ -278,7 +351,12 @@
       return;
     }
 
-    infoAdminEmail.textContent = user.email || 'Admin Aktif';
+    const emailTampil = user.email || 'Admin Aktif';
+    infoAdminEmail.textContent = emailTampil;
+    if (avatarAdmin && avatarAdmin.tagName !== 'IMG') {
+      avatarAdmin.textContent = emailTampil.trim().charAt(0).toUpperCase() || 'A';
+    }
+
     authGate.classList.add('d-none');
     adminContent.classList.remove('d-none');
 
@@ -369,23 +447,4 @@
       await updatePassword(user, sandiBaru);
 
       formGantiSandi.reset();
-      tampilkanAlertSandi('Kata sandi berhasil diperbarui.', 'success');
-    } catch (error) {
-      console.error(error);
-      let pesan = 'Gagal mengganti kata sandi.';
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
-        pesan = 'Kata sandi saat ini salah.';
-      } else if (error.code === 'auth/weak-password') {
-        pesan = 'Kata sandi baru terlalu lemah (minimal 6 karakter).';
-      } else if (error.code === 'auth/too-many-requests') {
-        pesan = 'Terlalu banyak percobaan. Silakan coba lagi beberapa saat.';
-      }
-      tampilkanAlertSandi(pesan, 'danger');
-    } finally {
-      btnSimpanSandi.disabled = false;
-      btnSimpanSandi.textContent = 'Simpan Kata Sandi Baru';
-    }
-  });
-</script>
-</body>
-</html>
+      tampilkanAlertSandi('Kata sandi berhasil diperbar
