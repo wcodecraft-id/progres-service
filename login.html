@@ -7,133 +7,117 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <style>
+    :root {
+      --sage-primary: #5B7A67;
+      --sage-dark: #3D5245;
+      --sage-deep: #1E2922;
+      --sage-light-bg: #E6ECE8;
+      --text-dark: #26322C;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
       padding: 0;
-      background-color: #E6ECE8 !important;
-      color: #26322C;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--sage-light-bg) !important;
+      color: var(--text-dark);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Split Container Layout */
+    /* CONTAINER UTAMA (SPLIT SCREEN DENGAN GRADASI HALUS) */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
+      position: relative;
+      background: linear-gradient(135deg, #F5F8F6 0%, #E3ECE7 35%, #8EA998 60%, #35493C 85%, #1E2922 100%);
+    }
+
+    /* Efek Dot Pattern Halus (Senada index.html) di Seluruh Background */
+    .login-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: radial-gradient(rgba(38, 50, 44, 0.4) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
 
     /* SISI KIRI: Form Login */
     .login-left {
       flex: 1;
-      max-width: 520px;
-      padding: 2.5rem 2rem;
-      background-color: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(14px);
-      border-right: 1px solid #DCE5E0;
+      max-width: 540px;
+      padding: 2.5rem 2.5rem;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
-      z-index: 2;
-      box-shadow: 8px 0 32px rgba(38, 50, 44, 0.05);
-    }
-
-    /* Background Pattern Halus Sisi Kiri (Sesuai index.html) */
-    .login-left::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-color: #FFFFFF;
-      background-image:
-        radial-gradient(rgba(61, 82, 69, 0.07) 1px, transparent 1px),
-        radial-gradient(circle at 10% 18%, rgba(133, 175, 152, 0.2) 0%, transparent 45%),
-        linear-gradient(135deg, #F4F7F5 0%, #FFFFFF 100%);
-      background-size: 24px 24px, 100% 100%, 100% 100%;
+      z-index: 3;
+      box-shadow: 15px 0 40px rgba(30, 41, 34, 0.08);
+      
+      /* TRANSISI GRADASI HALUS KE KANAN (MENGHILANGKAN GARIS TAJAM) */
+      border-right: 1px solid rgba(255, 255, 255, 0.6);
+      mask-image: linear-gradient(to right, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 96%, transparent 100%);
     }
 
     /* SISI KANAN: Visual & Foto Bergerak */
     .login-right {
       flex: 1.2;
-      background-color: #243029;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 3rem;
       overflow: hidden;
+      z-index: 2;
     }
 
-    /* Ornamen & Efek Background Kanan (Senada Hero Overlay index.html) */
-    .login-right::before {
-      content: "";
+    /* Efek Cahaya Lembut Melingkar di Kanan */
+    .glow-overlay {
       position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, rgba(18, 26, 22, 0.75) 0%, rgba(28, 40, 33, 0.88) 100%);
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(133, 175, 152, 0.25) 0%, transparent 70%);
+      top: 15%;
+      right: 10%;
+      animation: pulseGlow 10s ease-in-out infinite alternate;
       z-index: 1;
     }
 
-    /* Background Slideshow Halus (Sesuai foto-foto di index.html) */
-    .bg-slide {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      filter: blur(1px) brightness(0.45);
-      transform: scale(1.05);
-      animation: loginSlideFade 24s infinite;
-      z-index: 0;
-    }
-    .slide-1 {
-      background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop');
-      animation-delay: 0s;
-    }
-    .slide-2 {
-      background-image: url('https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop');
-      animation-delay: 6s;
-    }
-    .slide-3 {
-      background-image: url('https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop');
-      animation-delay: 12s;
-    }
-    .slide-4 {
-      background-image: url('https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop');
-      animation-delay: 18s;
+    @keyframes pulseGlow {
+      0% { transform: scale(0.9) translate(0, 0); opacity: 0.8; }
+      100% { transform: scale(1.1) translate(20px, -20px); opacity: 1; }
     }
 
-    @keyframes loginSlideFade {
-      0%   { opacity: 0; transform: scale(1.05); }
-      6%   { opacity: 0.25; }
-      25%  { opacity: 0.25; }
-      31%  { opacity: 0; transform: scale(1); }
-      100% { opacity: 0; }
-    }
-
-    /* Animasi Floating Card */
+    /* Floating Card Visual */
     .visual-card-container {
       position: relative;
       width: 100%;
       max-width: 480px;
-      z-index: 2;
+      z-index: 3;
       animation: floatCard 6s ease-in-out infinite alternate;
     }
 
     @keyframes floatCard {
       0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-16px) rotate(0.8deg); }
+      100% { transform: translateY(-15px) rotate(0.6deg); }
     }
 
     .glass-card-login {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 20px;
       padding: 1.25rem;
-      box-shadow: 0 20px 48px rgba(18, 26, 22, 0.4);
+      box-shadow: 0 20px 48px rgba(26, 36, 30, 0.25);
     }
 
     .visual-img-wrapper {
@@ -149,7 +133,7 @@
       height: 100%;
       background-size: cover;
       background-position: center;
-      animation: cardCarousel 16s infinite;
+      animation: cardCarousel 20s infinite;
     }
 
     @keyframes cardCarousel {
@@ -160,50 +144,50 @@
       100% { background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop'); }
     }
 
-    /* Badges Melayang di Sisi Kanan */
+    /* Floating Badges */
     .floating-badge {
       position: absolute;
       background: #FFFFFF;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(24, 34, 28, 0.15);
-      border: 1px solid #DCE5E0;
+      box-shadow: 0 8px 24px rgba(24, 34, 28, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 600;
-      font-size: 0.82rem;
-      color: #26322C;
-      z-index: 3;
+      font-size: 0.78rem;
+      color: var(--text-dark);
+      z-index: 4;
     }
 
     .badge-top {
-      top: -18px;
+      top: -16px;
       left: -14px;
       animation: floatBadge1 4s ease-in-out infinite alternate;
     }
 
     .badge-bottom {
-      bottom: -16px;
+      bottom: -15px;
       right: -14px;
       animation: floatBadge2 4.5s ease-in-out infinite alternate;
     }
 
     @keyframes floatBadge1 {
       0% { transform: translateY(0); }
-      100% { transform: translateY(-7px); }
+      100% { transform: translateY(-6px); }
     }
 
     @keyframes floatBadge2 {
       0% { transform: translateY(0); }
-      100% { transform: translateY(7px); }
+      100% { transform: translateY(6px); }
     }
 
-    /* Brand & Form Custom Styles */
+    /* Form Styles */
     .brand-logo {
       font-size: 1.5rem;
       font-weight: 700;
-      color: #3D5245;
+      color: var(--sage-dark);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -211,9 +195,9 @@
     }
 
     .btn-sage {
-      background-color: #5B7A67;
+      background-color: var(--sage-primary);
       color: #FFFFFF;
-      border: 1px solid #5B7A67;
+      border: 1px solid var(--sage-primary);
       padding: 11px 20px;
       border-radius: 10px;
       font-weight: 600;
@@ -221,8 +205,8 @@
     }
 
     .btn-sage:hover {
-      background-color: #496353;
-      border-color: #496353;
+      background-color: var(--sage-dark);
+      border-color: var(--sage-dark);
       color: #FFFFFF;
     }
 
@@ -234,7 +218,7 @@
     }
 
     .form-control:focus {
-      border-color: #5B7A67;
+      border-color: var(--sage-primary);
       box-shadow: 0 0 0 4px rgba(91, 122, 103, 0.15);
       background-color: #FFFFFF;
     }
@@ -257,18 +241,54 @@
     }
 
     .btn-back:hover {
-      color: #3D5245;
+      color: var(--sage-dark);
     }
 
-    /* Responsif Mobile */
+    /* RESPONSIVE UNTUK HP (TETAP MENAMPILKAN VISUAL SECARA ESTETIK) */
     @media (max-width: 991px) {
-      .login-right {
-        display: none;
+      .login-wrapper {
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 1.25rem;
       }
+
       .login-left {
         max-width: 100%;
         width: 100%;
+        border-radius: 18px;
+        border-right: none;
+        mask-image: none;
+        -webkit-mask-image: none;
         padding: 2rem 1.5rem;
+        box-shadow: 0 10px 30px rgba(24, 34, 28, 0.08);
+        order: 2; /* Form diletakkan di bawah */
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .login-right {
+        order: 1; /* Visual ditaruh di bagian atas */
+        padding: 1.5rem 0.5rem 1rem 0.5rem;
+        flex: none;
+        width: 100%;
+      }
+
+      .visual-card-container {
+        max-width: 100%;
+      }
+
+      .glass-card-login {
+        padding: 1rem;
+      }
+
+      .badge-top {
+        top: -10px;
+        left: 5px;
+      }
+
+      .badge-bottom {
+        bottom: -10px;
+        right: 5px;
       }
     }
   </style>
@@ -284,18 +304,18 @@
     <div>
       <div class="d-flex justify-content-between align-items-center mb-4">
         <a href="index.html" class="brand-logo">
-          <span style="color: #3D5245;">KabarJasa</span>
+          <span style="color: var(--sage-dark);">KabarJasa</span>
         </a>
-        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.72rem; font-weight: 600;">
+        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.14); color: var(--sage-dark); font-size: 0.72rem; font-weight: 600;">
           Panel Pengelola
         </span>
       </div>
     </div>
 
     <!-- Center Form Area -->
-    <div class="my-auto py-3">
+    <div class="my-auto py-2">
       <div class="mb-4">
-        <h3 class="fw-bold mb-1" style="color: #3D5245;">Masuk Pengelola</h3>
+        <h3 class="fw-bold mb-1" style="color: var(--sage-dark);">Masuk Pengelola</h3>
         <p class="text-muted small">Masuk ke dasbor admin untuk memperbarui progres, foto pengerjaan, dan kirim kabar pesanan ke WhatsApp.</p>
       </div>
 
@@ -314,7 +334,7 @@
         <div class="mb-3">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <label for="password" class="form-label small fw-semibold text-secondary mb-0">Kata Sandi</label>
-            <a href="#" class="small text-decoration-none" style="color: #5B7A67; font-size: 0.78rem;" onclick="alert('Silakan hubungi pemilik usaha / super admin untuk reset sandi.')">Lupa sandi?</a>
+            <a href="#" class="small text-decoration-none" style="color: var(--sage-primary); font-size: 0.78rem;" onclick="alert('Silakan hubungi pemilik usaha / super admin untuk reset sandi.')">Lupa sandi?</a>
           </div>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-lock"></i></span>
@@ -352,24 +372,20 @@
 
   </div>
 
-  <!-- SISI KANAN: Visual & Foto Bergerak (Sesuai Hero & Slideshow index.html) -->
+  <!-- SISI KANAN: Visual & Foto Bergerak -->
   <div class="login-right">
-    <!-- Slideshow Background (Sesuai slide-slide index.html) -->
-    <div class="bg-slide slide-1"></div>
-    <div class="bg-slide slide-2"></div>
-    <div class="bg-slide slide-3"></div>
-    <div class="bg-slide slide-4"></div>
+    <div class="glow-overlay"></div>
 
     <div class="visual-card-container">
       
       <!-- Floating Badge 1 (Atas Kiri) -->
       <div class="floating-badge badge-top">
-        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: #25D366; color: white;">
-          <i class="bi bi-whatsapp" style="font-size: 0.82rem;"></i>
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; background-color: #25D366; color: white;">
+          <i class="bi bi-whatsapp" style="font-size: 0.78rem;"></i>
         </div>
         <div>
-          <div style="line-height: 1.1; font-size: 0.76rem;">Kirim Kabar Otomatis</div>
-          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Notifikasi ke WhatsApp</small>
+          <div style="line-height: 1.1; font-size: 0.74rem;">Kirim Kabar Otomatis</div>
+          <small class="text-muted" style="font-size: 0.62rem; font-weight: normal;">Notifikasi ke WhatsApp</small>
         </div>
       </div>
 
@@ -380,22 +396,22 @@
         </div>
         <div class="px-1 text-start">
           <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="badge rounded-pill px-2 py-1" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.68rem; font-weight: 600;">Sistem Pengelola Jasa</span>
+            <span class="badge rounded-pill px-2 py-1" style="background-color: rgba(91, 122, 103, 0.14); color: var(--sage-dark); font-size: 0.68rem; font-weight: 600;">Sistem Pengelola Jasa</span>
             <span class="small fw-semibold text-success"><i class="bi bi-dot"></i> Real-Time</span>
           </div>
-          <h6 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Operasional KabarJasa</h6>
+          <h6 class="fw-bold mb-1" style="color: var(--sage-dark);">Dasbor Operasional KabarJasa</h6>
           <p class="text-muted mb-0" style="font-size: 0.75rem; line-height: 1.4;">Catat pesanan, update progres 3 tahap, unggah bukti foto pengerjaan, dan kabari pelanggan dengan mudah.</p>
         </div>
       </div>
 
       <!-- Floating Badge 2 (Bawah Kanan) -->
       <div class="floating-badge badge-bottom">
-        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: rgba(91, 122, 103, 0.15); color: #3D5245;">
-          <i class="bi bi-camera-fill" style="font-size: 0.8rem;"></i>
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; background-color: rgba(91, 122, 103, 0.15); color: var(--sage-dark);">
+          <i class="bi bi-camera-fill" style="font-size: 0.78rem;"></i>
         </div>
         <div>
-          <div style="line-height: 1.1; font-size: 0.76rem;">Foto Bukti Progres</div>
-          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Awal • Proses • Akhir</small>
+          <div style="line-height: 1.1; font-size: 0.74rem;">Foto Bukti Progres</div>
+          <small class="text-muted" style="font-size: 0.62rem; font-weight: normal;">Awal • Proses • Akhir</small>
         </div>
       </div>
 
