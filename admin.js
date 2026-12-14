@@ -1,5 +1,10 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
   getFirestore,
   collection,
   doc,
@@ -21,10 +26,13 @@ const firebaseConfig = {
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
 const NAMA_KOLEKSI = "pesanan";
-const modalUpdate = new bootstrap.Modal(document.getElementById('modalUpdate'));
+const modalUpdateEl = document.getElementById('modalUpdate');
+const modalUpdate = modalUpdateEl ? new bootstrap.Modal(modalUpdateEl) : null;
 let semuaData = [];
+let unsubscribePesanan = null;
 const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
 const LABEL_KATEGORI = {
@@ -104,55 +112,115 @@ function filterData(kataKunci) {
   });
 }
 
-document.getElementById('formTambah').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('btnSimpanBaru');
-  btn.disabled = true;
-  btn.textContent = "Menyimpan...";
-
-  try {
-    const selectKat = document.getElementById('kategoriUsaha');
-    const kategori = selectKat ? selectKat.value : "SRV";
-    const kodeNota = buatKodeNotaUnik(kategori);
-    const inputFile = document.getElementById('fileBefore');
-    const file = inputFile.files.length > 0 ? inputFile.files.item(0) : null;
-    let base64Before = "";
-    if (file) {
-      base64Before = await prosesFotoRingan(file);
+function mulaiListenerPesanan() {
+  if (unsubscribePesanan) return;
+  unsubscribePesanan = onSnapshot(
+    query(collection(db, NAMA_KOLEKSI), orderBy("waktu_buat", "desc")),
+    (snapshot) => {
+      semuaData = snapshot.docs.map(d => d.data());
+      const cariEl = document.getElementById('cariNama');
+      renderDaftar(filterData(cariEl ? cariEl.value : ""));
+    },
+    (err) => {
+      const daftarEl = document.getElementById('daftarPesanan');
+      if (daftarEl) {
+        daftarEl.innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
+      }
     }
+  );
+}
 
-    await setDoc(doc(db, NAMA_KOLEKSI, kodeNota), {
-      kode_nota: kodeNota,
-      kategori_usaha: kategori,
-      nama_kategori: LABEL_KATEGORI[kategori] || LABEL_KATEGORI.SRV,
-      nama_pelanggan: document.getElementById('namaPelanggan').value.trim(),
-      no_wa: document.getElementById('noWa').value.replace(/[^0-9]/g, ''),
-      nama_barang: document.getElementById('namaBarang').value.trim(),
-      status: "Diterima",
-      catatan_teknisi: "Pesanan telah diterima dan masuk antrean.",
-      foto_before: base64Before,
-      foto_proses: "",
-      foto_after: "",
-      waktu_buat: Date.now()
-    });
-
-    document.getElementById('formTambah').reset();
-    alert("Pesanan berhasil disimpan dengan Kode Nota: " + kodeNota);
-  } catch (err) {
-    alert("Gagal menyimpan: " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Simpan Pesanan";
+function hentikanListenerPesanan() {
+  if (unsubscribePesanan) {
+    unsubscribePesanan();
+    unsubscribePesanan = null;
   }
+}
+
+async function prosesLogout() {
+  const btnLogout = document.getElementById('btnLogout') || document.getElementById('btnKeluar');
+  if (btnLogout) {
+    btnLogout.disabled = true;
+  }
+  try {
+    hentikanListenerPesanan();
+    await signOut(auth);
+    window.location.replace('login.html');
+  } catch (err) {
+    alert("Gagal keluar dari sesi: " + err.message);
+    if (btnLogout) {
+      btnLogout.disabled = false;
+    }
+  }
+}
+
+const btnLogoutEl = document.getElementById('btnLogout') || document.getElementById('btnKeluar');
+if (btnLogoutEl) {
+  btnLogoutEl.addEventListener('click', (e) => {
+    e.preventDefault();
+    prosesLogout();
+  });
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    hentikanListenerPesanan();
+    window.location.replace('login.html');
+    return;
+  }
+
+  const infoAdminEl = document.getElementById('infoEmailAdmin');
+  if (infoAdminEl && user.email) {
+    infoAdminEl.textContent = user.email;
+  }
+
+  mulaiListenerPesanan();
 });
 
-onSnapshot(query(collection(db, NAMA_KOLEKSI), orderBy("waktu_buat", "desc")), (snapshot) => {
-  semuaData = snapshot.docs.map(d => d.data());
-  const kataCari = document.getElementById('cariNama').value;
-  renderDaftar(filterData(kataCari));
-}, (err) => {
-  document.getElementById('daftarPesanan').innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
-});
+const formTambahEl = document.getElementById('formTambah');
+if (formTambahEl) {
+  formTambahEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSimpanBaru');
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+
+    try {
+      const selectKat = document.getElementById('kategoriUsaha');
+      const kategori = selectKat ? selectKat.value : "SRV";
+      const kodeNota = buatKodeNotaUnik(kategori);
+      const inputFile = document.getElementById('fileBefore');
+      const file = inputFile && inputFile.files.length > 0 ? inputFile.files.item(0) : null;
+      let base64Before = "";
+      if (file) {
+        base64Before = await prosesFotoRingan(file);
+      }
+
+      await setDoc(doc(db, NAMA_KOLEKSI, kodeNota), {
+        kode_nota: kodeNota,
+        kategori_usaha: kategori,
+        nama_kategori: LABEL_KATEGORI[kategori] || LABEL_KATEGORI.SRV,
+        nama_pelanggan: document.getElementById('namaPelanggan').value.trim(),
+        no_wa: document.getElementById('noWa').value.replace(/[^0-9]/g, ''),
+        nama_barang: document.getElementById('namaBarang').value.trim(),
+        status: "Diterima",
+        catatan_teknisi: "Pesanan telah diterima dan masuk antrean.",
+        foto_before: base64Before,
+        foto_proses: "",
+        foto_after: "",
+        waktu_buat: Date.now()
+      });
+
+      formTambahEl.reset();
+      alert("Pesanan berhasil disimpan dengan Kode Nota: " + kodeNota);
+    } catch (err) {
+      alert("Gagal menyimpan: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Simpan Pesanan";
+    }
+  });
+}
 
 function formatNoWa(no) {
   if (!no) return "";
@@ -174,6 +242,7 @@ function buatLinkWa(item) {
 
 function renderDaftar(dataList) {
   const container = document.getElementById('daftarPesanan');
+  if (!container) return;
   if (dataList.length === 0) {
     container.innerHTML = `<div class="text-center text-muted py-4">Belum ada data pesanan yang cocok.</div>`;
     return;
@@ -208,87 +277,96 @@ function renderDaftar(dataList) {
   }).join('');
 }
 
-document.getElementById('daftarPesanan').addEventListener('click', async (e) => {
-  const btnWa = e.target.closest('.btn-wa');
-  if (btnWa) {
-    const item = semuaData.find(d => d.kode_nota === btnWa.getAttribute('data-id'));
-    if (!item) return;
-    const noWaBersih = formatNoWa(item.no_wa);
-    if (!noWaBersih) {
-      alert("Nomor WhatsApp pelanggan belum valid.");
+const daftarPesananEl = document.getElementById('daftarPesanan');
+if (daftarPesananEl) {
+  daftarPesananEl.addEventListener('click', async (e) => {
+    const btnWa = e.target.closest('.btn-wa');
+    if (btnWa) {
+      const item = semuaData.find(d => d.kode_nota === btnWa.getAttribute('data-id'));
+      if (!item) return;
+      const noWaBersih = formatNoWa(item.no_wa);
+      if (!noWaBersih) {
+        alert("Nomor WhatsApp pelanggan belum valid.");
+        return;
+      }
+      window.open(buatLinkWa(item), '_blank', 'noopener,noreferrer');
       return;
     }
-    window.open(buatLinkWa(item), '_blank', 'noopener,noreferrer');
-    return;
-  }
 
-  const btnEdit = e.target.closest('.btn-edit');
-  if (btnEdit) {
-    const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
-    if (!item) return;
-    document.getElementById('editNotaId').value = item.kode_nota;
-    document.getElementById('modalNotaTitle').textContent = item.kode_nota;
-    document.getElementById('modalFotoBefore').src = item.foto_before || imgKosong;
-    document.getElementById('modalFotoProses').src = item.foto_proses || imgKosong;
-    document.getElementById('modalFotoAfter').src = item.foto_after || imgKosong;
-    document.getElementById('editStatus').value = item.status;
-    document.getElementById('editCatatan').value = item.catatan_teknisi || "";
-    document.getElementById('fileProses').value = "";
-    document.getElementById('fileAfter').value = "";
-    modalUpdate.show();
-    return;
-  }
+    const btnEdit = e.target.closest('.btn-edit');
+    if (btnEdit) {
+      const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
+      if (!item || !modalUpdate) return;
+      document.getElementById('editNotaId').value = item.kode_nota;
+      document.getElementById('modalNotaTitle').textContent = item.kode_nota;
+      document.getElementById('modalFotoBefore').src = item.foto_before || imgKosong;
+      document.getElementById('modalFotoProses').src = item.foto_proses || imgKosong;
+      document.getElementById('modalFotoAfter').src = item.foto_after || imgKosong;
+      document.getElementById('editStatus').value = item.status;
+      document.getElementById('editCatatan').value = item.catatan_teknisi || "";
+      document.getElementById('fileProses').value = "";
+      document.getElementById('fileAfter').value = "";
+      modalUpdate.show();
+      return;
+    }
 
-  const btnHapus = e.target.closest('.btn-hapus');
-  if (btnHapus) {
-    const kode = btnHapus.getAttribute('data-id');
-    const nama = btnHapus.getAttribute('data-nama');
-    if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama}) secara permanen?`)) {
-      btnHapus.disabled = true;
-      btnHapus.textContent = "Menghapus...";
-      try {
-        await deleteDoc(doc(db, NAMA_KOLEKSI, kode));
-      } catch (err) {
-        alert("Gagal menghapus data: " + err.message);
-        btnHapus.disabled = false;
-        btnHapus.textContent = "Hapus";
+    const btnHapus = e.target.closest('.btn-hapus');
+    if (btnHapus) {
+      const kode = btnHapus.getAttribute('data-id');
+      const nama = btnHapus.getAttribute('data-nama');
+      if (confirm(`Yakin ingin menghapus data pesanan ${kode} (${nama}) secara permanen?`)) {
+        btnHapus.disabled = true;
+        btnHapus.textContent = "Menghapus...";
+        try {
+          await deleteDoc(doc(db, NAMA_KOLEKSI, kode));
+        } catch (err) {
+          alert("Gagal menghapus data: " + err.message);
+          btnHapus.disabled = false;
+          btnHapus.textContent = "Hapus";
+        }
       }
     }
-  }
-});
+  });
+}
 
-document.getElementById('btnSimpanUpdate').addEventListener('click', async () => {
-  const btn = document.getElementById('btnSimpanUpdate');
-  btn.disabled = true;
-  btn.textContent = "Menyimpan...";
-  const kode = document.getElementById('editNotaId').value;
+const btnSimpanUpdateEl = document.getElementById('btnSimpanUpdate');
+if (btnSimpanUpdateEl) {
+  btnSimpanUpdateEl.addEventListener('click', async () => {
+    const btn = btnSimpanUpdateEl;
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+    const kode = document.getElementById('editNotaId').value;
 
-  try {
-    const updateData = {
-      status: document.getElementById('editStatus').value,
-      catatan_teknisi: document.getElementById('editCatatan').value.trim()
-    };
+    try {
+      const updateData = {
+        status: document.getElementById('editStatus').value,
+        catatan_teknisi: document.getElementById('editCatatan').value.trim()
+      };
 
-    const inProses = document.getElementById('fileProses');
-    if (inProses.files.length > 0) {
-      updateData.foto_proses = await prosesFotoRingan(inProses.files.item(0));
+      const inProses = document.getElementById('fileProses');
+      if (inProses && inProses.files.length > 0) {
+        updateData.foto_proses = await prosesFotoRingan(inProses.files.item(0));
+      }
+
+      const inAfter = document.getElementById('fileAfter');
+      if (inAfter && inAfter.files.length > 0) {
+        updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
+      }
+
+      await updateDoc(doc(db, NAMA_KOLEKSI, kode), updateData);
+      if (modalUpdate) modalUpdate.hide();
+    } catch (err) {
+      alert("Gagal memperbarui: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Simpan Perubahan";
     }
+  });
+}
 
-    const inAfter = document.getElementById('fileAfter');
-    if (inAfter.files.length > 0) {
-      updateData.foto_after = await prosesFotoRingan(inAfter.files.item(0));
-    }
-
-    await updateDoc(doc(db, NAMA_KOLEKSI, kode), updateData);
-    modalUpdate.hide();
-  } catch (err) {
-    alert("Gagal memperbarui: " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Simpan Perubahan";
-  }
-});
-
-document.getElementById('cariNama').addEventListener('input', (e) => {
-  renderDaftar(filterData(e.target.value));
-});
+const cariNamaEl = document.getElementById('cariNama');
+if (cariNamaEl) {
+  cariNamaEl.addEventListener('input', (e) => {
+    renderDaftar(filterData(e.target.value));
+  });
+}
