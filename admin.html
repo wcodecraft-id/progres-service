@@ -243,7 +243,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
     getAuth,
     onAuthStateChanged,
@@ -262,12 +262,13 @@
     appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
   };
 
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
   const authGate = document.getElementById('authGate');
   const adminContent = document.getElementById('adminContent');
   const infoAdminEmail = document.getElementById('infoAdminEmail');
+  const btnLogout = document.getElementById('btnLogout');
   let adminModuleLoaded = false;
 
   // Lindungi akses halaman: jika belum login, alihkan ke login.html
@@ -287,13 +288,15 @@
     }
   });
 
-  // Tombol Logout
-  document.getElementById('btnLogout').addEventListener('click', async () => {
+  // Tombol Logout (sesi Firebase dihapus, preferensi Ingat Saya di localStorage tetap mengikuti pilihan terakhir)
+  btnLogout.addEventListener('click', async () => {
+    btnLogout.disabled = true;
     try {
       await signOut(auth);
       window.location.replace('login.html');
     } catch (err) {
       console.error(err);
+      btnLogout.disabled = false;
       alert('Gagal keluar dari sesi. Silakan coba lagi.');
     }
   });
