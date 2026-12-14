@@ -16,7 +16,7 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       margin: 0;
       padding: 0;
       background-color: var(--sage-light-bg) !important;
@@ -33,7 +33,7 @@
       background: linear-gradient(135deg, #F5F8F6 0%, #E3ECE7 35%, #8EA998 60%, #35493C 85%, #1E2922 100%);
     }
 
-    /* Efek Dot Pattern Halus (Senada index.html) di Seluruh Background */
+    /* Efek Dot Pattern Halus (Senada index.html) */
     .login-wrapper::before {
       content: "";
       position: absolute;
@@ -45,12 +45,12 @@
       background-size: 24px 24px;
     }
 
-    /* SISI KIRI: Form Login */
+    /* SISI KIRI: Form Login (Diam / Statis) */
     .login-left {
       flex: 1;
       max-width: 540px;
       padding: 2.5rem 2.5rem;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       display: flex;
@@ -59,12 +59,12 @@
       position: relative;
       z-index: 3;
       box-shadow: 15px 0 40px rgba(30, 41, 34, 0.08);
-      border-right: 1px solid rgba(255, 255, 255, 0.6);
+      border-right: 1px solid rgba(255, 255, 255, 0.65);
       mask-image: linear-gradient(to right, #000 96%, transparent 100%);
       -webkit-mask-image: linear-gradient(to right, #000 96%, transparent 100%);
     }
 
-    /* SISI KANAN: Visual & Foto Bergerak */
+    /* SISI KANAN: Visual & Foto Berganti Halus */
     .login-right {
       flex: 1.2;
       position: relative;
@@ -76,48 +76,36 @@
       z-index: 2;
     }
 
-    /* Efek Cahaya Lembut Melingkar di Kanan */
     .glow-overlay {
       position: absolute;
       width: 600px;
       height: 600px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(133, 175, 152, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(133, 175, 152, 0.22) 0%, transparent 70%);
       top: 15%;
       right: 10%;
-      animation: pulseGlow 10s ease-in-out infinite alternate;
+      pointer-events: none;
       z-index: 1;
     }
 
-    @keyframes pulseGlow {
-      0% { transform: scale(0.9) translate(0, 0); opacity: 0.8; }
-      100% { transform: scale(1.1) translate(20px, -20px); opacity: 1; }
-    }
-
-    /* Floating Card Visual */
     .visual-card-container {
       position: relative;
       width: 100%;
       max-width: 480px;
       z-index: 3;
-      animation: floatCard 6s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatCard {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-15px) rotate(0.6deg); }
     }
 
     .glass-card-login {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 20px;
       padding: 1.25rem;
       box-shadow: 0 20px 48px rgba(26, 36, 30, 0.25);
     }
 
+    /* Bingkai Foto dengan Crossfade Halus */
     .visual-img-wrapper {
       border-radius: 14px;
       overflow: hidden;
@@ -126,30 +114,52 @@
       position: relative;
     }
 
-    .visual-img-carousel {
-      width: 100%;
-      height: 100%;
+    .photo-slide {
+      position: absolute;
+      inset: 0;
       background-size: cover;
       background-position: center;
-      animation: cardCarousel 20s infinite;
+      opacity: 0;
+      transform: scale(1.03);
+      animation: photoCrossfade 24s infinite ease-in-out;
     }
 
-    @keyframes cardCarousel {
-      0%, 22% { background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop'); }
-      25%, 47% { background-image: url('https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop'); }
-      50%, 72% { background-image: url('https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop'); }
-      75%, 97% { background-image: url('https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop'); }
-      100% { background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop'); }
+    .photo-1 {
+      background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop');
+      animation-delay: 0s;
     }
 
-    /* Floating Badges */
+    .photo-2 {
+      background-image: url('https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop');
+      animation-delay: 6s;
+    }
+
+    .photo-3 {
+      background-image: url('https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop');
+      animation-delay: 12s;
+    }
+
+    .photo-4 {
+      background-image: url('https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop');
+      animation-delay: 18s;
+    }
+
+    @keyframes photoCrossfade {
+      0%   { opacity: 0; transform: scale(1.03); }
+      7%   { opacity: 1; }
+      25%  { opacity: 1; }
+      32%  { opacity: 0; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+
+    /* Info Badge Tetap di Sudut Kartu */
     .floating-badge {
       position: absolute;
       background: #FFFFFF;
       padding: 9px 15px;
       border-radius: 14px;
       box-shadow: 0 8px 24px rgba(24, 34, 28, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -162,23 +172,11 @@
     .badge-top {
       top: -16px;
       left: -14px;
-      animation: floatBadge1 4s ease-in-out infinite alternate;
     }
 
     .badge-bottom {
       bottom: -15px;
       right: -14px;
-      animation: floatBadge2 4.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatBadge1 {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-6px); }
-    }
-
-    @keyframes floatBadge2 {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(6px); }
     }
 
     /* Form Styles */
@@ -199,7 +197,7 @@
       padding: 11px 20px;
       border-radius: 10px;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .btn-sage:hover {
@@ -242,7 +240,7 @@
       color: var(--sage-dark);
     }
 
-    /* RESPONSIVE UNTUK HP: PANEL LOGIN DI ATAS, ANIMASI FOTO DI BAWAH */
+    /* RESPONSIVE UNTUK HP: PANEL LOGIN DI ATAS, FOTO BERGANTI DI BAWAH */
     @media (max-width: 991px) {
       .login-wrapper {
         flex-direction: column;
@@ -252,7 +250,7 @@
       }
 
       .login-left {
-        order: 1; /* Panel form login di atas */
+        order: 1;
         max-width: 100%;
         width: 100%;
         border-radius: 18px;
@@ -265,7 +263,7 @@
       }
 
       .login-right {
-        order: 2; /* Animasi foto di bawah panel pengelola */
+        order: 2;
         padding: 1.25rem 0.5rem 1.75rem 0.5rem;
         flex: none;
         width: 100%;
@@ -294,11 +292,10 @@
 <body>
 
 <div class="login-wrapper">
-  
-  <!-- SISI KIRI (ATAS DI HP): Form Login -->
+
+  <!-- PANEL LOGIN: DI KIRI (DESKTOP) / DI ATAS (HP) -->
   <div class="login-left">
-    
-    <!-- Top Brand Header -->
+
     <div>
       <div class="d-flex justify-content-between align-items-center mb-4">
         <a href="index.html" class="brand-logo">
@@ -310,14 +307,12 @@
       </div>
     </div>
 
-    <!-- Center Form Area -->
     <div class="my-auto py-2">
       <div class="mb-4">
         <h3 class="fw-bold mb-1" style="color: var(--sage-dark);">Masuk Pengelola</h3>
         <p class="text-muted small">Masuk ke dasbor admin untuk memperbarui progres, foto pengerjaan, dan kirim kabar pesanan ke WhatsApp.</p>
       </div>
 
-      <!-- Alert Error Notifikasi -->
       <div id="alertLogin" class="alert alert-danger d-none py-2 px-3 small rounded-3" role="alert"></div>
 
       <form id="formLogin">
@@ -359,7 +354,6 @@
       </form>
     </div>
 
-    <!-- Footer Kiri -->
     <div class="pt-3 border-top d-flex justify-content-between align-items-center">
       <a href="index.html" class="btn-back">
         <i class="bi bi-arrow-left"></i>
@@ -370,13 +364,12 @@
 
   </div>
 
-  <!-- SISI KANAN (BAWAH DI HP): Visual & Foto Bergerak -->
+  <!-- VISUAL FOTO BERGANTI: DI KANAN (DESKTOP) / DI BAWAH (HP) -->
   <div class="login-right">
     <div class="glow-overlay"></div>
 
     <div class="visual-card-container">
-      
-      <!-- Floating Badge 1 (Atas Kiri) -->
+
       <div class="floating-badge badge-top">
         <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; background-color: #25D366; color: white;">
           <i class="bi bi-whatsapp" style="font-size: 0.78rem;"></i>
@@ -387,10 +380,12 @@
         </div>
       </div>
 
-      <!-- Main Visual Card -->
       <div class="glass-card-login">
         <div class="visual-img-wrapper mb-3">
-          <div class="visual-img-carousel"></div>
+          <div class="photo-slide photo-1"></div>
+          <div class="photo-slide photo-2"></div>
+          <div class="photo-slide photo-3"></div>
+          <div class="photo-slide photo-4"></div>
         </div>
         <div class="px-1 text-start">
           <div class="d-flex justify-content-between align-items-center mb-1">
@@ -402,7 +397,6 @@
         </div>
       </div>
 
-      <!-- Floating Badge 2 (Bawah Kanan) -->
       <div class="floating-badge badge-bottom">
         <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; background-color: rgba(91, 122, 103, 0.15); color: var(--sage-dark);">
           <i class="bi bi-camera-fill" style="font-size: 0.78rem;"></i>
@@ -418,7 +412,6 @@
 
 </div>
 
-<!-- Script Logika Login & Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -432,11 +425,9 @@
     appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
   };
 
-  // Inisialisasi Firebase & Auth
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
-  // Toggle Tampilkan/Sembunyikan Sandi
   const toggleBtn = document.getElementById('togglePassword');
   const passwordInput = document.getElementById('password');
   const eyeIcon = document.getElementById('eyeIcon');
@@ -451,14 +442,13 @@
     }
   });
 
-  // Logika Submit Form Login
   const form = document.getElementById('formLogin');
   const btnLogin = document.getElementById('btnLogin');
   const alertEl = document.getElementById('alertLogin');
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
+
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
