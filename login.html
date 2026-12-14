@@ -7,25 +7,17 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <style>
-    :root {
-      --sage-primary: #5B7A67;
-      --sage-dark: #3D5245;
-      --sage-light: #E6ECE8;
-      --sage-bg-gradient: linear-gradient(135deg, #DCE7E1 0%, #EEF2EF 50%, #D5E2DA 100%);
-      --text-dark: #26322C;
-    }
-
     html, body {
       height: 100%;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--sage-light);
-      color: var(--text-dark);
+      background-color: #E6ECE8 !important;
+      color: #26322C;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Split Container */
+    /* Split Container Layout */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -34,34 +26,38 @@
     /* SISI KIRI: Form Login */
     .login-left {
       flex: 1;
-      max-width: 540px;
+      max-width: 520px;
       padding: 2.5rem 2rem;
-      background-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid #DCE5E0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
       z-index: 2;
-      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.03);
+      box-shadow: 8px 0 32px rgba(38, 50, 44, 0.05);
     }
 
-    /* Pattern Background Halus Sisi Kiri */
+    /* Background Pattern Halus Sisi Kiri (Sesuai index.html) */
     .login-left::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      opacity: 0.6;
+      pointer-events: none;
+      background-color: #FFFFFF;
       background-image:
-        radial-gradient(rgba(61, 82, 69, 0.05) 1px, transparent 1px),
-        linear-gradient(135deg, rgba(220, 231, 225, 0.25) 0%, rgba(238, 242, 239, 0.2) 100%);
-      background-size: 20px 20px, 100% 100%;
+        radial-gradient(rgba(61, 82, 69, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at 10% 18%, rgba(133, 175, 152, 0.2) 0%, transparent 45%),
+        linear-gradient(135deg, #F4F7F5 0%, #FFFFFF 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%;
     }
 
     /* SISI KANAN: Visual & Foto Bergerak */
     .login-right {
       flex: 1.2;
-      background: var(--sage-bg-gradient);
+      background-color: #243029;
       position: relative;
       display: flex;
       align-items: center;
@@ -70,122 +66,144 @@
       overflow: hidden;
     }
 
-    /* Ornamen gradasi bulat di background kanan */
-    .bg-circle-1 {
+    /* Ornamen & Efek Background Kanan (Senada Hero Overlay index.html) */
+    .login-right::before {
+      content: "";
       position: absolute;
-      width: 450px;
-      height: 450px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(133, 175, 152, 0.3) 0%, transparent 70%);
-      top: -10%;
-      right: -5%;
-      animation: floatSlow 12s ease-in-out infinite alternate;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(18, 26, 22, 0.75) 0%, rgba(28, 40, 33, 0.88) 100%);
+      z-index: 1;
     }
 
-    .bg-circle-2 {
+    /* Background Slideshow Halus (Sesuai foto-foto di index.html) */
+    .bg-slide {
       position: absolute;
-      width: 500px;
-      height: 500px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(218, 206, 182, 0.4) 0%, transparent 70%);
-      bottom: -15%;
-      left: -10%;
-      animation: floatSlow 16s ease-in-out infinite alternate-reverse;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      filter: blur(1px) brightness(0.45);
+      transform: scale(1.05);
+      animation: loginSlideFade 24s infinite;
+      z-index: 0;
+    }
+    .slide-1 {
+      background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop');
+      animation-delay: 0s;
+    }
+    .slide-2 {
+      background-image: url('https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop');
+      animation-delay: 6s;
+    }
+    .slide-3 {
+      background-image: url('https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop');
+      animation-delay: 12s;
+    }
+    .slide-4 {
+      background-image: url('https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop');
+      animation-delay: 18s;
     }
 
-    /* Frame Utama Foto yang Bergerak */
+    @keyframes loginSlideFade {
+      0%   { opacity: 0; transform: scale(1.05); }
+      6%   { opacity: 0.25; }
+      25%  { opacity: 0.25; }
+      31%  { opacity: 0; transform: scale(1); }
+      100% { opacity: 0; }
+    }
+
+    /* Animasi Floating Card */
     .visual-card-container {
       position: relative;
       width: 100%;
-      max-width: 520px;
-      z-index: 3;
+      max-width: 480px;
+      z-index: 2;
       animation: floatCard 6s ease-in-out infinite alternate;
     }
 
-    .visual-card {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      border-radius: 24px;
+    @keyframes floatCard {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-16px) rotate(0.8deg); }
+    }
+
+    .glass-card-login {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
       padding: 1.25rem;
-      box-shadow: 0 20px 45px rgba(38, 50, 44, 0.12);
+      box-shadow: 0 20px 48px rgba(18, 26, 22, 0.4);
     }
 
     .visual-img-wrapper {
-      border-radius: 18px;
+      border-radius: 14px;
       overflow: hidden;
-      aspect-ratio: 4/3;
-      background-color: #DDE5E0;
+      aspect-ratio: 16/10;
+      background-color: #243029;
       position: relative;
     }
 
-    .visual-img {
+    .visual-img-carousel {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      /* Menggunakan ilustrasi/foto workspace teknisi yang hangat */
-      background-image: url('https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&q=80&w=800');
       background-size: cover;
       background-position: center;
-      transition: transform 0.5s ease;
+      animation: cardCarousel 16s infinite;
     }
 
-    /* Floating Badges di Sisi Kanan */
+    @keyframes cardCarousel {
+      0%, 22% { background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop'); }
+      25%, 47% { background-image: url('https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop'); }
+      50%, 72% { background-image: url('https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop'); }
+      75%, 97% { background-image: url('https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop'); }
+      100% { background-image: url('https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop'); }
+    }
+
+    /* Badges Melayang di Sisi Kanan */
     .floating-badge {
       position: absolute;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
+      background: #FFFFFF;
       padding: 10px 16px;
       border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(38, 50, 44, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 24px rgba(24, 34, 28, 0.15);
+      border: 1px solid #DCE5E0;
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 600;
-      font-size: 0.85rem;
-      color: var(--sage-dark);
-      z-index: 4;
+      font-size: 0.82rem;
+      color: #26322C;
+      z-index: 3;
     }
 
     .badge-top {
-      top: -20px;
-      left: -15px;
-      animation: floatBadge1 4.5s ease-in-out infinite alternate;
+      top: -18px;
+      left: -14px;
+      animation: floatBadge1 4s ease-in-out infinite alternate;
     }
 
     .badge-bottom {
-      bottom: -15px;
-      right: -15px;
-      animation: floatBadge2 5s ease-in-out infinite alternate;
-    }
-
-    /* Animasi Gerakan */
-    @keyframes floatCard {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-15px) rotate(0.8deg); }
-    }
-
-    @keyframes floatSlow {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(25px, 20px); }
+      bottom: -16px;
+      right: -14px;
+      animation: floatBadge2 4.5s ease-in-out infinite alternate;
     }
 
     @keyframes floatBadge1 {
       0% { transform: translateY(0); }
-      100% { transform: translateY(-8px); }
+      100% { transform: translateY(-7px); }
     }
 
     @keyframes floatBadge2 {
       0% { transform: translateY(0); }
-      100% { transform: translateY(8px); }
+      100% { transform: translateY(7px); }
     }
 
-    /* Form Styles */
+    /* Brand & Form Custom Styles */
     .brand-logo {
       font-size: 1.5rem;
       font-weight: 700;
-      color: var(--sage-dark);
+      color: #3D5245;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -193,9 +211,9 @@
     }
 
     .btn-sage {
-      background-color: var(--sage-primary);
+      background-color: #5B7A67;
       color: #FFFFFF;
-      border: 1px solid var(--sage-primary);
+      border: 1px solid #5B7A67;
       padding: 11px 20px;
       border-radius: 10px;
       font-weight: 600;
@@ -203,10 +221,9 @@
     }
 
     .btn-sage:hover {
-      background-color: var(--sage-dark);
-      border-color: var(--sage-dark);
+      background-color: #496353;
+      border-color: #496353;
       color: #FFFFFF;
-      transform: translateY(-1px);
     }
 
     .form-control {
@@ -217,7 +234,7 @@
     }
 
     .form-control:focus {
-      border-color: var(--sage-primary);
+      border-color: #5B7A67;
       box-shadow: 0 0 0 4px rgba(91, 122, 103, 0.15);
       background-color: #FFFFFF;
     }
@@ -226,11 +243,11 @@
       border-radius: 10px;
       border-color: #D3DDD7;
       background-color: #FAFBFB;
-      color: #728479;
+      color: #5C6F64;
     }
 
     .btn-back {
-      color: #728479;
+      color: #5C6F64;
       font-size: 0.88rem;
       text-decoration: none;
       display: inline-flex;
@@ -240,13 +257,13 @@
     }
 
     .btn-back:hover {
-      color: var(--sage-dark);
+      color: #3D5245;
     }
 
-    /* Responsive untuk HP */
+    /* Responsif Mobile */
     @media (max-width: 991px) {
       .login-right {
-        display: none; /* Sembunyikan sisi kanan di layar kecil agar fokus ke form */
+        display: none;
       }
       .login-left {
         max-width: 100%;
@@ -263,27 +280,26 @@
   <!-- SISI KIRI: Form Login -->
   <div class="login-left">
     
-    <!-- Top Header / Brand -->
+    <!-- Top Brand Header -->
     <div>
       <div class="d-flex justify-content-between align-items-center mb-4">
         <a href="index.html" class="brand-logo">
-          <i class="bi bi-patch-check-fill text-success" style="color: var(--sage-primary) !important;"></i>
-          <span>KabarJasa</span>
+          <span style="color: #3D5245;">KabarJasa</span>
         </a>
-        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.12); color: var(--sage-dark); font-size: 0.72rem; font-weight: 600;">
+        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.72rem; font-weight: 600;">
           Panel Pengelola
         </span>
       </div>
     </div>
 
-    <!-- Center Form -->
+    <!-- Center Form Area -->
     <div class="my-auto py-3">
       <div class="mb-4">
-        <h3 class="fw-bold mb-1" style="color: var(--sage-dark);">Selamat Datang Kembali</h3>
-        <p class="text-muted small">Masuk dengan akun admin untuk mengelola pesanan, update progres, dan kirim kabar ke pelanggan.</p>
+        <h3 class="fw-bold mb-1" style="color: #3D5245;">Masuk Pengelola</h3>
+        <p class="text-muted small">Masuk ke dasbor admin untuk memperbarui progres, foto pengerjaan, dan kirim kabar pesanan ke WhatsApp.</p>
       </div>
 
-      <!-- Alert Notifikasi Error / Sukses -->
+      <!-- Alert Error Notifikasi -->
       <div id="alertLogin" class="alert alert-danger d-none py-2 px-3 small rounded-3" role="alert"></div>
 
       <form id="formLogin">
@@ -291,14 +307,14 @@
           <label for="email" class="form-label small fw-semibold text-secondary">Email Admin</label>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-            <input type="email" id="email" class="form-control" placeholder="nama@kabarjasa.com" required autocomplete="email">
+            <input type="email" id="email" class="form-control" placeholder="admin@kabarjasa.com" required autocomplete="email">
           </div>
         </div>
 
         <div class="mb-3">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <label for="password" class="form-label small fw-semibold text-secondary mb-0">Kata Sandi</label>
-            <a href="#" class="small text-decoration-none" style="color: var(--sage-primary); font-size: 0.78rem;" onclick="alert('Silakan hubungi Super Admin / Pemilik untuk reset password.')">Lupa sandi?</a>
+            <a href="#" class="small text-decoration-none" style="color: #5B7A67; font-size: 0.78rem;" onclick="alert('Silakan hubungi pemilik usaha / super admin untuk reset sandi.')">Lupa sandi?</a>
           </div>
           <div class="input-group">
             <span class="input-group-text"><i class="bi bi-lock"></i></span>
@@ -331,52 +347,55 @@
         <i class="bi bi-arrow-left"></i>
         <span>Kembali ke Beranda</span>
       </a>
-      <span class="text-muted" style="font-size: 0.75rem;">© 2026 KabarJasa</span>
+      <span class="text-muted" style="font-size: 0.75rem;">&copy; 2026 KabarJasa</span>
     </div>
 
   </div>
 
-  <!-- SISI KANAN: Visual & Foto Bergerak -->
+  <!-- SISI KANAN: Visual & Foto Bergerak (Sesuai Hero & Slideshow index.html) -->
   <div class="login-right">
-    <div class="bg-circle-1"></div>
-    <div class="bg-circle-2"></div>
+    <!-- Slideshow Background (Sesuai slide-slide index.html) -->
+    <div class="bg-slide slide-1"></div>
+    <div class="bg-slide slide-2"></div>
+    <div class="bg-slide slide-3"></div>
+    <div class="bg-slide slide-4"></div>
 
     <div class="visual-card-container">
       
       <!-- Floating Badge 1 (Atas Kiri) -->
       <div class="floating-badge badge-top">
-        <div class="rounded-circle bg-success d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; color: white;">
-          <i class="bi bi-check2" style="font-size: 0.85rem;"></i>
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: #25D366; color: white;">
+          <i class="bi bi-whatsapp" style="font-size: 0.82rem;"></i>
         </div>
         <div>
-          <div style="line-height: 1.1; font-size: 0.78rem;">Status Terkirim</div>
-          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Notifikasi WhatsApp</small>
+          <div style="line-height: 1.1; font-size: 0.76rem;">Kirim Kabar Otomatis</div>
+          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Notifikasi ke WhatsApp</small>
         </div>
       </div>
 
       <!-- Main Visual Card -->
-      <div class="visual-card">
+      <div class="glass-card-login">
         <div class="visual-img-wrapper mb-3">
-          <div class="visual-img"></div>
+          <div class="visual-img-carousel"></div>
         </div>
-        <div class="px-1">
+        <div class="px-1 text-start">
           <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="badge rounded-pill bg-light text-dark border small" style="font-size: 0.7rem; font-weight: 600;">Bengkel & Servis Demo</span>
-            <span class="small fw-semibold text-success"><i class="bi bi-dot"></i> Online</span>
+            <span class="badge rounded-pill px-2 py-1" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.68rem; font-weight: 600;">Sistem Pengelola Jasa</span>
+            <span class="small fw-semibold text-success"><i class="bi bi-dot"></i> Real-Time</span>
           </div>
-          <h6 class="fw-bold mb-1" style="color: var(--sage-dark);">Dasbor Operasional KabarJasa</h6>
-          <p class="text-muted mb-0" style="font-size: 0.75rem; line-height: 1.35;">Kelola pesanan, unggah foto pengerjaan, dan kabari pelanggan secara transparan dalam satu panel terintegrasi.</p>
+          <h6 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Operasional KabarJasa</h6>
+          <p class="text-muted mb-0" style="font-size: 0.75rem; line-height: 1.4;">Catat pesanan, update progres 3 tahap, unggah bukti foto pengerjaan, dan kabari pelanggan dengan mudah.</p>
         </div>
       </div>
 
       <!-- Floating Badge 2 (Bawah Kanan) -->
       <div class="floating-badge badge-bottom">
-        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: rgba(91, 122, 103, 0.15); color: var(--sage-dark);">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: rgba(91, 122, 103, 0.15); color: #3D5245;">
           <i class="bi bi-camera-fill" style="font-size: 0.8rem;"></i>
         </div>
         <div>
-          <div style="line-height: 1.1; font-size: 0.78rem;">Foto Bukti Progres</div>
-          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Awal • Proses • Hasil</small>
+          <div style="line-height: 1.1; font-size: 0.76rem;">Foto Bukti Progres</div>
+          <small class="text-muted" style="font-size: 0.65rem; font-weight: normal;">Awal • Proses • Akhir</small>
         </div>
       </div>
 
@@ -385,13 +404,25 @@
 
 </div>
 
-<!-- Firebase & Script Logika Login -->
+<!-- Script Logika Login & Firebase -->
 <script type="module">
-  // Konfigurasi Firebase Anda nanti akan dihubungkan di sini:
-  // import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  // import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  // Toggle Password Visibility
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
+    authDomain: "progres-service.firebaseapp.com",
+    projectId: "progres-service",
+    storageBucket: "progres-service.firebasestorage.app",
+    messagingSenderId: "726589505329",
+    appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
+  };
+
+  // Inisialisasi Firebase & Auth
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Toggle Tampilkan/Sembunyikan Sandi
   const toggleBtn = document.getElementById('togglePassword');
   const passwordInput = document.getElementById('password');
   const eyeIcon = document.getElementById('eyeIcon');
@@ -406,7 +437,7 @@
     }
   });
 
-  // Logika Form Submit
+  // Logika Submit Form Login
   const form = document.getElementById('formLogin');
   const btnLogin = document.getElementById('btnLogin');
   const alertEl = document.getElementById('alertLogin');
@@ -417,43 +448,33 @@
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
-    // Tampilan Loading
     btnLogin.disabled = true;
     btnLogin.innerHTML = `
-      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
       <span>Memverifikasi...</span>
     `;
     alertEl.classList.add('d-none');
 
-    setTimeout(() => {
-      // SIMULASI SEMENTARA SEBELUM DIHUBUNGKAN KE FIREBASE
-      // Kita set akun demo login admin: admin@kabarjasa.com / admin123
-      if (email === 'admin@kabarjasa.com' && password === 'admin123') {
-        localStorage.setItem('kabarjasa_admin_session', 'true');
-        window.location.href = 'admin.html';
-      } else {
-        alertEl.textContent = 'Email atau kata sandi salah. Silakan coba lagi.';
-        alertEl.classList.remove('d-none');
-        btnLogin.disabled = false;
-        btnLogin.innerHTML = `
-          <span>Masuk ke Dasbor</span>
-          <i class="bi bi-arrow-right"></i>
-        `;
-      }
-    }, 1000);
-
-    /* 
-    // SETUP FIREBASE REAL:
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      // Login sukses -> arahkan ke halaman dasbor utama
       window.location.href = 'admin.html';
     } catch (error) {
-      alertEl.textContent = 'Gagal masuk: ' + error.message;
+      console.error(error);
+      let pesanError = 'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+        pesanError = 'Email atau kata sandi salah. Silakan coba lagi.';
+      } else if (error.code === 'auth/too-many-requests') {
+        pesanError = 'Terlalu banyak percobaan masuk yang gagal. Silakan tunggu beberapa saat.';
+      }
+      alertEl.textContent = pesanError;
       alertEl.classList.remove('d-none');
       btnLogin.disabled = false;
-      btnLogin.innerHTML = '<span>Masuk ke Dasbor</span> <i class="bi bi-arrow-right"></i>';
+      btnLogin.innerHTML = `
+        <span>Masuk ke Dasbor</span>
+        <i class="bi bi-arrow-right"></i>
+      `;
     }
-    */
   });
 </script>
 
