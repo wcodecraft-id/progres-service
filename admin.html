@@ -447,4 +447,23 @@
       await updatePassword(user, sandiBaru);
 
       formGantiSandi.reset();
-      tampilkanAlertSandi('Kata sandi berhasil diperbar
+      tampilkanAlertSandi('Kata sandi berhasil diperbarui.', 'success');
+    } catch (error) {
+      console.error(error);
+      let pesan = 'Gagal mengganti kata sandi.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+        pesan = 'Kata sandi saat ini salah.';
+      } else if (error.code === 'auth/weak-password') {
+        pesan = 'Kata sandi baru terlalu lemah (minimal 6 karakter).';
+      } else if (error.code === 'auth/too-many-requests') {
+        pesan = 'Terlalu banyak percobaan. Silakan coba lagi beberapa saat.';
+      }
+      tampilkanAlertSandi(pesan, 'danger');
+    } finally {
+      btnSimpanSandi.disabled = false;
+      btnSimpanSandi.textContent = 'Simpan Kata Sandi Baru';
+    }
+  });
+</script>
+</body>
+</html>
