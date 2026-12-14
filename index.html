@@ -220,7 +220,7 @@
     <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
     <div class="d-flex gap-1 gap-md-2">
       <a href="cek.html" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota</a>
-      <a href="admin.html" class="btn btn-sage nav-btn fw-semibold">Dasbor Admin</a>
+      <a href="login.html" class="btn btn-sage nav-btn fw-semibold">Masuk Admin</a>
     </div>
   </div>
 </nav>
@@ -435,7 +435,9 @@
           kategori: kategori,
           pengirim: pengirim,
           pesan: pesan,
-          waktu: Date.now()
+          status: "baru",
+          waktu: Date.now(),
+          waktu_buat: Date.now()
         });
       } catch (firestoreErr) {
         console.warn("Arsip Firestore gagal disimpan:", firestoreErr);
