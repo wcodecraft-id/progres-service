@@ -1,10 +1,5 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {
   getFirestore,
   collection,
   doc,
@@ -13,7 +8,8 @@ import {
   deleteDoc,
   onSnapshot,
   query,
-  orderBy
+  orderBy,
+  limit
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -26,13 +22,13 @@ const firebaseConfig = {
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const db = getFirestore(app);
 const NAMA_KOLEKSI = "pesanan";
-const modalUpdateEl = document.getElementById('modalUpdate');
-const modalUpdate = modalUpdateEl ? new bootstrap.Modal(modalUpdateEl) : null;
+const BATAS_AWAL = 30;
+
 let semuaData = [];
 let unsubscribePesanan = null;
+
 const imgKosong = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
 
 const LABEL_KATEGORI = {
@@ -114,8 +110,14 @@ function filterData(kataKunci) {
 
 function mulaiListenerPesanan() {
   if (unsubscribePesanan) return;
+  const q = query(
+    collection(db, NAMA_KOLEKSI),
+    orderBy("waktu_buat", "desc"),
+    limit(BATAS_AWAL)
+  );
+
   unsubscribePesanan = onSnapshot(
-    query(collection(db, NAMA_KOLEKSI), orderBy("waktu_buat", "desc")),
+    q,
     (snapshot) => {
       semuaData = snapshot.docs.map(d => d.data());
       const cariEl = document.getElementById('cariNama');
@@ -129,53 +131,6 @@ function mulaiListenerPesanan() {
     }
   );
 }
-
-function hentikanListenerPesanan() {
-  if (unsubscribePesanan) {
-    unsubscribePesanan();
-    unsubscribePesanan = null;
-  }
-}
-
-async function prosesLogout() {
-  const btnLogout = document.getElementById('btnLogout') || document.getElementById('btnKeluar');
-  if (btnLogout) {
-    btnLogout.disabled = true;
-  }
-  try {
-    hentikanListenerPesanan();
-    await signOut(auth);
-    window.location.replace('login.html');
-  } catch (err) {
-    alert("Gagal keluar dari sesi: " + err.message);
-    if (btnLogout) {
-      btnLogout.disabled = false;
-    }
-  }
-}
-
-const btnLogoutEl = document.getElementById('btnLogout') || document.getElementById('btnKeluar');
-if (btnLogoutEl) {
-  btnLogoutEl.addEventListener('click', (e) => {
-    e.preventDefault();
-    prosesLogout();
-  });
-}
-
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    hentikanListenerPesanan();
-    window.location.replace('login.html');
-    return;
-  }
-
-  const infoAdminEl = document.getElementById('infoEmailAdmin');
-  if (infoAdminEl && user.email) {
-    infoAdminEl.textContent = user.email;
-  }
-
-  mulaiListenerPesanan();
-});
 
 const formTambahEl = document.getElementById('formTambah');
 if (formTambahEl) {
@@ -258,7 +213,7 @@ function renderDaftar(dataList) {
     return `
       <div class="row-item p-3 d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
-          <img src="${thumb}" class="thumb-img" alt="Foto">
+          <img src="${thumb}" class="thumb-img" alt="Foto" loading="lazy">
           <div class="overflow-hidden">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <span class="fw-bold">${escapeHtml(item.kode_nota)} — ${escapeHtml(item.nama_pelanggan)}</span>
@@ -296,7 +251,8 @@ if (daftarPesananEl) {
     const btnEdit = e.target.closest('.btn-edit');
     if (btnEdit) {
       const item = semuaData.find(d => d.kode_nota === btnEdit.getAttribute('data-id'));
-      if (!item || !modalUpdate) return;
+      const modalEl = document.getElementById('modalUpdate');
+      if (!item || !modalEl || !window.bootstrap) return;
       document.getElementById('editNotaId').value = item.kode_nota;
       document.getElementById('modalNotaTitle').textContent = item.kode_nota;
       document.getElementById('modalFotoBefore').src = item.foto_before || imgKosong;
@@ -306,7 +262,7 @@ if (daftarPesananEl) {
       document.getElementById('editCatatan').value = item.catatan_teknisi || "";
       document.getElementById('fileProses').value = "";
       document.getElementById('fileAfter').value = "";
-      modalUpdate.show();
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
       return;
     }
 
@@ -354,7 +310,10 @@ if (btnSimpanUpdateEl) {
       }
 
       await updateDoc(doc(db, NAMA_KOLEKSI, kode), updateData);
-      if (modalUpdate) modalUpdate.hide();
+      const modalEl = document.getElementById('modalUpdate');
+      if (modalEl && window.bootstrap) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
     } catch (err) {
       alert("Gagal memperbarui: " + err.message);
     } finally {
@@ -370,3 +329,6 @@ if (cariNamaEl) {
     renderDaftar(filterData(e.target.value));
   });
 }
+
+mulaiListenerPesanan();
+                                                                                             
