@@ -57,4 +57,287 @@
       justify-content: center;
       padding: 1.5rem;
     }
-  </style
+  </style>
+</head>
+<body>
+
+<!-- Layar Verifikasi Sesi Saat Mengecek Status Login -->
+<div id="authGate">
+  <div class="card-custom p-4 text-center" style="max-width: 360px; width: 100%;">
+    <div class="spinner-border mb-3" style="color: #5B7A67;" role="status">
+      <span class="visually-hidden">Memeriksa sesi...</span>
+    </div>
+    <div class="fw-semibold" style="color: #3D5245;">Memverifikasi sesi pengelola...</div>
+    <small class="text-muted">Mohon tunggu sebentar</small>
+  </div>
+</div>
+
+<!-- Konten Utama Dasbor (Hanya Muncul Jika Sudah Login) -->
+<div id="adminContent" class="d-none">
+
+  <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
+    <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap gap-2">
+      <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
+      <div class="d-flex align-items-center gap-1 gap-md-2">
+        <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">← Beranda</a>
+        <a href="cek.html" target="_blank" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota ↗</a>
+        <button type="button" class="btn btn-outline-sage nav-btn fw-semibold" data-bs-toggle="modal" data-bs-target="#modalGantiSandi" title="Ganti Kata Sandi">
+          <i class="bi bi-key"></i> <span class="d-none d-sm-inline">Ganti Sandi</span>
+        </button>
+        <button type="button" id="btnLogout" class="btn btn-sage nav-btn fw-semibold">
+          <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Keluar</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4" style="max-width: 960px;">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 mb-3">
+      <div>
+        <h4 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Admin &amp; Teknisi</h4>
+        <p class="small mb-0 fw-medium" style="color: #3D5245;">Kelola pesanan baru, bukti foto progres, dan notifikasi WhatsApp pelanggan.</p>
+      </div>
+      <span id="infoAdminEmail" class="badge rounded-pill px-3 py-2 align-self-start align-self-sm-center" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.78rem;"></span>
+    </div>
+
+    <div class="card-custom p-3 p-md-4 mb-4">
+      <h6 class="fw-bold mb-3">Tambah Pesanan Baru</h6>
+      <form id="formTambah" class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label small text-muted mb-1">Kategori Usaha</label>
+          <select id="kategoriUsaha" class="form-select" required>
+            <option value="SRV" selected>Servis &amp; Bengkel (SRV)</option>
+            <option value="LND">Laundry &amp; Cuci Sepatu (LND)</option>
+            <option value="JHT">Jahit &amp; Konveksi (JHT)</option>
+            <option value="PRT">Studio &amp; Percetakan (PRT)</option>
+          </select>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label small text-muted mb-1">Nama Pelanggan</label>
+          <input type="text" id="namaPelanggan" class="form-control" placeholder="Contoh: Eko Prasetyo" required>
+        </div>
+        <div class="col-md-4 col-lg-2">
+          <label class="form-label small text-muted mb-1">No. WhatsApp (628...)</label>
+          <input type="text" id="noWa" class="form-control" placeholder="628123456789" required>
+        </div>
+        <div class="col-md-4 col-lg-2">
+          <label class="form-label small text-muted mb-1">Nama Barang / Jasa</label>
+          <input type="text" id="namaBarang" class="form-control" placeholder="Servis Laptop Asus" required>
+        </div>
+        <div class="col-md-4 col-lg-2">
+          <label class="form-label small text-muted mb-1">Foto Awal (Before)</label>
+          <input type="file" id="fileBefore" class="form-control" accept="image/*" capture="environment">
+        </div>
+        <div class="col-12 d-grid d-md-flex justify-content-md-end">
+          <button type="submit" id="btnSimpanBaru" class="btn btn-sage px-4 fw-semibold">Simpan Pesanan</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-3">
+      <h6 class="fw-bold mb-0">Daftar Pesanan Aktif</h6>
+      <input type="text" id="cariNama" class="form-control form-control-sm" style="max-width: 100%; width: 260px;" placeholder="Cari nama atau nota...">
+    </div>
+
+    <div id="daftarPesanan" class="d-flex flex-column gap-2">
+      <div class="text-center text-muted py-4">Memuat data pesanan...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Update Progres -->
+<div class="modal fade" id="modalUpdate" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px;">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold">Update Progres (<span id="modalNotaTitle"></span>)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editNotaId">
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4">
+            <span class="small text-muted d-block mb-1">1. Awal</span>
+            <img id="modalFotoBefore" src="" class="modal-img" alt="Foto Awal">
+          </div>
+          <div class="col-4">
+            <span class="small text-muted d-block mb-1">2. Proses</span>
+            <img id="modalFotoProses" src="" class="modal-img" alt="Foto Proses">
+          </div>
+          <div class="col-4">
+            <span class="small text-muted d-block mb-1">3. Akhir</span>
+            <img id="modalFotoAfter" src="" class="modal-img" alt="Foto Akhir">
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-muted mb-1">Unggah / Ganti Foto Proses</label>
+          <input type="file" id="fileProses" class="form-control form-control-sm" accept="image/*" capture="environment">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-muted mb-1">Unggah / Ganti Foto Hasil Akhir</label>
+          <input type="file" id="fileAfter" class="form-control form-control-sm" accept="image/*" capture="environment">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-muted mb-1">Status Pengerjaan</label>
+          <select id="editStatus" class="form-select">
+            <option value="Diterima">Diterima</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Siap Diambil">Siap Diambil</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-muted mb-1">Catatan Teknisi</label>
+          <textarea id="editCatatan" class="form-control" rows="2" placeholder="Tulis progres pengerjaan..."></textarea>
+        </div>
+        <button type="button" id="btnSimpanUpdate" class="btn btn-sage w-100 fw-semibold">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ganti Kata Sandi Admin -->
+<div class="modal fade" id="modalGantiSandi" tabindex="-1" aria-labelledby="modalGantiSandiLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px;">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold" id="modalGantiSandiLabel" style="color: #3D5245;">Ganti Kata Sandi Akun</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <div id="alertGantiSandi" class="alert d-none py-2 px-3 small rounded-3" role="alert"></div>
+        <form id="formGantiSandi">
+          <div class="mb-3">
+            <label for="sandiLama" class="form-label small text-muted mb-1">Kata Sandi Saat Ini</label>
+            <input type="password" id="sandiLama" class="form-control" required autocomplete="current-password">
+          </div>
+          <div class="mb-3">
+            <label for="sandiBaru" class="form-label small text-muted mb-1">Kata Sandi Baru (minimal 6 karakter)</label>
+            <input type="password" id="sandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+          </div>
+          <div class="mb-3">
+            <label for="konfirmasiSandiBaru" class="form-label small text-muted mb-1">Konfirmasi Kata Sandi Baru</label>
+            <input type="password" id="konfirmasiSandiBaru" class="form-control" minlength="6" required autocomplete="new-password">
+          </div>
+          <button type="submit" id="btnSimpanSandi" class="btn btn-sage w-100 fw-semibold">Simpan Kata Sandi Baru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signOut,
+    updatePassword,
+    reauthenticateWithCredential,
+    EmailAuthProvider
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
+    authDomain: "progres-service.firebaseapp.com",
+    projectId: "progres-service",
+    storageBucket: "progres-service.firebasestorage.app",
+    messagingSenderId: "726589505329",
+    appId: "1:726589505329:web:af784eb2fe5e290fac3a10"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const authGate = document.getElementById('authGate');
+  const adminContent = document.getElementById('adminContent');
+  const infoAdminEmail = document.getElementById('infoAdminEmail');
+  let adminModuleLoaded = false;
+
+  // Lindungi akses halaman: jika belum login, alihkan ke login.html
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.replace('login.html');
+      return;
+    }
+
+    infoAdminEmail.textContent = user.email || 'Admin Aktif';
+    authGate.classList.add('d-none');
+    adminContent.classList.remove('d-none');
+
+    if (!adminModuleLoaded) {
+      adminModuleLoaded = true;
+      await import('./admin.js?v=25');
+    }
+  });
+
+  // Tombol Logout
+  document.getElementById('btnLogout').addEventListener('click', async () => {
+    try {
+      await signOut(auth);
+      window.location.replace('login.html');
+    } catch (err) {
+      console.error(err);
+      alert('Gagal keluar dari sesi. Silakan coba lagi.');
+    }
+  });
+
+  // Ganti Kata Sandi Langsung di Dasbor
+  const formGantiSandi = document.getElementById('formGantiSandi');
+  const alertGantiSandi = document.getElementById('alertGantiSandi');
+  const btnSimpanSandi = document.getElementById('btnSimpanSandi');
+
+  function tampilkanAlertSandi(pesan, tipe = 'danger') {
+    alertGantiSandi.className = `alert alert-${tipe} py-2 px-3 small rounded-3`;
+    alertGantiSandi.textContent = pesan;
+  }
+
+  formGantiSandi.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const sandiLama = document.getElementById('sandiLama').value;
+    const sandiBaru = document.getElementById('sandiBaru').value;
+    const konfirmasi = document.getElementById('konfirmasiSandiBaru').value;
+
+    if (sandiBaru !== konfirmasi) {
+      tampilkanAlertSandi('Konfirmasi kata sandi baru tidak cocok.', 'warning');
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      tampilkanAlertSandi('Sesi login tidak ditemukan. Silakan masuk ulang.', 'danger');
+      return;
+    }
+
+    btnSimpanSandi.disabled = true;
+    btnSimpanSandi.textContent = 'Menyimpan...';
+    alertGantiSandi.classList.add('d-none');
+
+    try {
+      const credential = EmailAuthProvider.credential(user.email, sandiLama);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, sandiBaru);
+
+      formGantiSandi.reset();
+      tampilkanAlertSandi('Kata sandi berhasil diperbarui.', 'success');
+    } catch (error) {
+      console.error(error);
+      let pesan = 'Gagal mengganti kata sandi.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+        pesan = 'Kata sandi saat ini salah.';
+      } else if (error.code === 'auth/weak-password') {
+        pesan = 'Kata sandi baru terlalu lemah (minimal 6 karakter).';
+      } else if (error.code === 'auth/too-many-requests') {
+        pesan = 'Terlalu banyak percobaan. Silakan coba lagi beberapa saat.';
+      }
+      tampilkanAlertSandi(pesan, 'danger');
+    } finally {
+      btnSimpanSandi.disabled = false;
+      btnSimpanSandi.textContent = 'Simpan Kata Sandi Baru';
+    }
+  });
+</script>
+</body>
+</html>
