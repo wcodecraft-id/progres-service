@@ -117,6 +117,14 @@ function formatNoWa(no) {
   return bersih;
 }
 
+function resetFormTambah() {
+  const formEl = document.getElementById("formTambah");
+  if (!formEl) return;
+  formEl.reset();
+  const selectKat = document.getElementById("kategoriUsaha");
+  if (selectKat) selectKat.value = "SRV";
+}
+
 function muatDraftLokal() {
   try {
     const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -224,6 +232,7 @@ async function hapusDraft(draft) {
   const docIdTarget = draft._docId;
   const snapshotSebelumnya = [...semuaDraft];
   const draftAktifSebelumnya = draftAktif;
+  const sedangAktifDiForm = draftAktif?.kode_draft === kodeTarget;
 
   // Tandai terhapus agar snapshot lama yang datang belakangan tidak memunculkan kembali
   draftTerhapus.add(kodeTarget);
@@ -233,11 +242,12 @@ async function hapusDraft(draft) {
   const sisaLokal = muatDraftLokal().filter((d) => d.kode_draft !== kodeTarget);
   simpanDraftLokal(sisaLokal);
 
-  // Optimistic update: langsung hilangkan dari UI tanpa menunggu refresh
+  // Optimistic update: langsung hilangkan dari UI & kembalikan form jika draft aktif dihapus
   semuaDraft = semuaDraft.filter((d) => d.kode_draft !== kodeTarget);
-  if (draftAktif?.kode_draft === kodeTarget) {
+  if (sedangAktifDiForm) {
     draftAktif = null;
     document.getElementById("infoDraftAktif")?.classList.add("d-none");
+    resetFormTambah();
   }
   renderDraftUtama();
 
@@ -249,7 +259,6 @@ async function hapusDraft(draft) {
       draftTerhapus.delete(kodeTarget);
       draftTerhapus.delete(docIdTarget);
 
-      // Kembalikan ke localStorage jika memang tadinya ada di lokal
       if (draft._source === "local") {
         simpanDraftLokal([...muatDraftLokal(), draft]);
       }
@@ -257,14 +266,24 @@ async function hapusDraft(draft) {
       semuaDraft = snapshotSebelumnya;
       draftAktif = draftAktifSebelumnya;
       if (draftAktif) {
-        const infoEl = document.getElementById("infoDraftAktif");
-        if (infoEl) infoEl.classList.remove("d-none");
+        isiFormDariDraft(draftAktif);
       }
       renderDraftUtama();
       alert("Gagal menghapus draf di server: " + err.message);
     }
   }
 }
+
+window.addEventListener("draft-local-cleared", () => {
+  const aktifAdalahLokal = draftAktif?._source === "local";
+  semuaDraft = semuaDraft.filter((d) => d._source !== "local");
+  if (aktifAdalahLokal) {
+    draftAktif = null;
+    document.getElementById("infoDraftAktif")?.classList.add("d-none");
+    resetFormTambah();
+  }
+  renderDraftUtama();
+});
 
 function filterData(kataKunci) {
   const kata = (kataKunci || "").trim().toLowerCase();
@@ -315,7 +334,6 @@ function mulaiListenerPesanan() {
     unsubscribeDraft = onSnapshot(
       qDraft,
       (snapshot) => {
-        // Bersihkan penanda jika dokumen memang sudah tidak ada di snapshot server
         const adaDiServer = new Set(snapshot.docs.map((d) => d.id));
         draftTerhapus.forEach((id) => {
           if (!adaDiServer.has(id)) draftTerhapus.delete(id);
@@ -421,7 +439,7 @@ if (formTambahEl) {
         await hapusDraft(draftAktif);
       }
 
-      formTambahEl.reset();
+      resetFormTambah();
       alert("Pesanan berhasil disimpan dengan Kode Nota: " + kodeNota);
     } catch (err) {
       alert("Gagal menyimpan: " + err.message);
