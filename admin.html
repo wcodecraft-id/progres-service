@@ -174,7 +174,7 @@
           <h6 class="fw-bold mb-0" style="color: #2F4237;">Draft / Tambah Pesanan Baru</h6>
           <small class="text-muted">Klik <strong>Isi ke Form</strong> untuk memeriksa atau mengedit data draf sebelum menerbitkan nota.</small>
         </div>
-        <button type="button" id="btnBersihkanDraft" class="btn btn-outline-secondary btn-sm">Kosongkan Draf Lokal</button>
+        <button type="button" id="btnBersihkanDraft" class="btn btn-outline-secondary btn-sm">Kosongkan Draf</button>
       </div>
       <div id="infoDraftAktif" class="alert alert-info py-2 px-3 small mb-2 d-none"></div>
       <div id="daftarDraftDemo"></div>
@@ -324,10 +324,10 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   document.getElementById("btnBersihkanDraft")?.addEventListener("click", () => {
-    if (confirm("Kosongkan draf lokal di browser ini?")) {
+    if (confirm("Hapus semua draf yang ada di antrean (lokal & server)?")) {
       localStorage.removeItem("kabarjasa_draft_pesanan_v1");
       document.getElementById("infoDraftAktif")?.classList.add("d-none");
-      window.dispatchEvent(new CustomEvent("draft-local-cleared"));
+      window.dispatchEvent(new CustomEvent("draft-clear-all-requested"));
     }
   });
 </script>
@@ -378,7 +378,7 @@
 
     if (!adminModuleLoaded) {
       adminModuleLoaded = true;
-      await import('./admin.js?v=39');
+      await import('./admin.js?v=40');
     }
   });
 
