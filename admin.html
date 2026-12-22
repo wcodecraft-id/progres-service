@@ -28,7 +28,6 @@
       .nav-btn { font-size: 0.75rem; padding: 5px 10px; }
     }
 
-    /* Avatar Profil Admin (Bisa Inisial atau Foto) */
     .admin-profile-btn {
       padding: 4px 10px 4px 5px;
       border-radius: 999px;
@@ -77,6 +76,7 @@
     .btn-outline-sage { border: 1px solid #5B7A67; color: #3D5245; background-color: transparent; }
     .btn-outline-sage:hover { background-color: #5B7A67; color: #FFFFFF; }
     .card-custom { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 16px; box-shadow: 0 10px 28px rgba(47, 62, 53, 0.07); }
+    .draft-box { background: #F4F8F5; border: 1px solid #C6D6CD; border-radius: 14px; }
     .row-item { background: #FFFFFF; border: 1px solid #D5E2DB; border-radius: 14px; box-shadow: 0 4px 14px rgba(61, 82, 69, 0.06); transition: 0.2s; }
     .row-item:hover { border-color: #5B7A67; }
     .thumb-img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; background-color: #E3ECE7; flex-shrink: 0; }
@@ -106,7 +106,6 @@
 </head>
 <body>
 
-<!-- Layar Verifikasi Sesi Saat Mengecek Status Login -->
 <div id="authGate">
   <div class="card-custom p-4 text-center" style="max-width: 360px; width: 100%;">
     <div class="spinner-border mb-3" style="color: #5B7A67;" role="status">
@@ -117,7 +116,6 @@
   </div>
 </div>
 
-<!-- Konten Utama Dasbor (Hanya Muncul Jika Sudah Login) -->
 <div id="adminContent" class="d-none">
 
   <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
@@ -125,10 +123,9 @@
       <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
 
       <div class="d-flex align-items-center gap-1 gap-md-2">
-        <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">← Beranda</a>
-        <a href="cek.html" target="_blank" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota ↗</a>
+        <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">&larr; Beranda</a>
+        <a href="cek.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota &#8599;</a>
 
-        <!-- Menu Profil Admin: Ganti Sandi & Keluar -->
         <div class="dropdown">
           <button
             type="button"
@@ -138,8 +135,6 @@
             aria-expanded="false"
             aria-label="Menu Profil Pengelola"
           >
-            <!-- Jika ingin memakai foto profil khusus, ganti isi #avatarAdmin menjadi:
-                 <img src="foto-admin.jpg" alt="Profil Admin" class="admin-avatar"> -->
             <span id="avatarAdmin" class="admin-avatar">A</span>
             <span class="d-none d-md-inline">Admin</span>
           </button>
@@ -166,10 +161,23 @@
     </div>
   </nav>
 
-  <div class="container py-4" style="max-width: 960px;">
-    <div class="mb-3">
+  <div class="container py-4 py-md-5" style="max-width: 960px;">
+    <div class="mb-3 mb-md-4">
       <h4 class="fw-bold mb-1" style="color: #3D5245;">Dasbor Admin &amp; Teknisi</h4>
-      <p class="small mb-0 fw-medium" style="color: #3D5245;">Kelola pesanan baru, bukti foto progres, dan notifikasi WhatsApp pelanggan.</p>
+      <p class="small mb-0 fw-medium" style="color: #3D5245;">Verifikasi draf pesanan, kelola bukti foto progres, dan kirim notifikasi WhatsApp pelanggan.</p>
+    </div>
+
+    <!-- Antrean draf dari index.html (auto-fill ke form di bawah) -->
+    <div class="draft-box p-3 p-md-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+          <h6 class="fw-bold mb-0" style="color: #2F4237;">Draft / Tambah Pesanan Baru</h6>
+          <small class="text-muted">Klik <strong>Isi ke Form</strong> untuk memeriksa atau mengedit data draf sebelum menerbitkan nota.</small>
+        </div>
+        <button type="button" id="btnBersihkanDraft" class="btn btn-outline-secondary btn-sm">Kosongkan Draf Lokal</button>
+      </div>
+      <div id="infoDraftAktif" class="alert alert-info py-2 px-3 small mb-2 d-none"></div>
+      <div id="daftarDraftDemo"></div>
     </div>
 
     <div class="card-custom p-3 p-md-4 mb-4">
@@ -190,7 +198,7 @@
         </div>
         <div class="col-md-4 col-lg-2">
           <label class="form-label small text-muted mb-1">No. WhatsApp (628...)</label>
-          <input type="text" id="noWa" class="form-control" placeholder="628123456789" required>
+          <input type="text" id="noWa" class="form-control" inputmode="numeric" maxlength="15" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="628123456789" required>
         </div>
         <div class="col-md-4 col-lg-2">
           <label class="form-label small text-muted mb-1">Nama Barang / Jasa</label>
@@ -253,7 +261,7 @@
         <div class="mb-3">
           <label class="form-label small text-muted mb-1">Status Pengerjaan</label>
           <select id="editStatus" class="form-select">
-            <option value="Diterima">Diterima</option>
+            <option value="Diterima Admin">Diterima Admin</option>
             <option value="Diproses">Diproses</option>
             <option value="Siap Diambil">Siap Diambil</option>
           </select>
@@ -314,6 +322,22 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById("btnBersihkanDraft")?.addEventListener("click", () => {
+    if (confirm("Kosongkan draf lokal di browser ini?")) {
+      localStorage.removeItem("kabarjasa_draft_pesanan_v1");
+      document.getElementById("infoDraftAktif")?.classList.add("d-none");
+      if (typeof renderDraftUtama === "function") {
+        renderDraftUtama();
+      } else {
+        const container = document.getElementById("daftarDraftDemo");
+        if (container) {
+          container.innerHTML = `<div class="text-muted small py-2">Draf lokal dikosongkan.</div>`;
+        }
+      }
+    }
+  });
+</script>
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
@@ -344,7 +368,6 @@
   const btnLogout = document.getElementById('btnLogout');
   let adminModuleLoaded = false;
 
-  // Lindungi akses halaman: jika belum login, alihkan ke login.html
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
       window.location.replace('login.html');
@@ -362,11 +385,10 @@
 
     if (!adminModuleLoaded) {
       adminModuleLoaded = true;
-      await import('./admin.js?v=25');
+      await import('./admin.js?v=36');
     }
   });
 
-  // Tombol Logout (sesi Firebase dihapus, preferensi Ingat Saya di localStorage tetap mengikuti pilihan terakhir)
   btnLogout.addEventListener('click', async () => {
     btnLogout.disabled = true;
     try {
@@ -379,7 +401,6 @@
     }
   });
 
-  // Toggle tampilkan / sembunyikan sandi di modal ganti sandi
   document.querySelectorAll('.toggle-sandi').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
@@ -397,7 +418,6 @@
     });
   });
 
-  // Kembalikan semua input sandi ke mode tersembunyi saat modal ditutup
   const modalGantiSandiEl = document.getElementById('modalGantiSandi');
   modalGantiSandiEl.addEventListener('hidden.bs.modal', () => {
     document.querySelectorAll('.toggle-sandi').forEach((btn) => {
@@ -409,7 +429,6 @@
     });
   });
 
-  // Ganti Kata Sandi Langsung di Dasbor
   const formGantiSandi = document.getElementById('formGantiSandi');
   const alertGantiSandi = document.getElementById('alertGantiSandi');
   const btnSimpanSandi = document.getElementById('btnSimpanSandi');
