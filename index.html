@@ -45,18 +45,18 @@
     .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 576px) {
       .navbar-brand { font-size: 1.15rem !important; }
-      .nav-btn { font-size: 0.74rem; padding: 5px 9px; }
+      .nav-btn { font-size: 0.74rem; padding: 5px 10px; }
     }
     .hero-wrapper {
       position: relative;
-      height: 410px;
+      min-height: 430px;
       display: flex;
       align-items: center;
       overflow: hidden;
       background-color: #243029;
     }
     @media (max-width: 576px) {
-      .hero-wrapper { height: 330px; }
+      .hero-wrapper { min-height: 365px; }
     }
     .hero-slide {
       position: absolute;
@@ -98,28 +98,28 @@
       z-index: 1;
     }
     .hero-content {
-      position: relative;
-      z-index: 2;
-      color: #FFFFFF;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+     position: relative;
+     z-index: 2;
+     color: #FFFFFF;
+     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
     }
     .badge-glass {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #FFFFFF;
-      padding: 5px 14px;
-      border-radius: 50px;
-      font-size: 0.78rem;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+     background: rgba(255, 255, 255, 0.18);
+     border: 1px solid rgba(255, 255, 255, 0.35);
+     color: #FFFFFF;
+     padding: 5px 14px;
+     border-radius: 50px;
+     font-size: 0.78rem;
+     backdrop-filter: blur(8px);
+     -webkit-backdrop-filter: blur(8px);
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 20px;
-      box-shadow: 0 12px 32px rgba(47, 62, 53, 0.07);
+     background: rgba(255, 255, 255, 0.68);
+     backdrop-filter: blur(14px);
+     -webkit-backdrop-filter: blur(14px);
+     border: 1px solid rgba(255, 255, 255, 0.92);
+     border-radius: 20px;
+     box-shadow: 0 12px 32px rgba(47, 62, 53, 0.07);
     }
     .glass-card {
       background: #FFFFFF;
@@ -133,44 +133,84 @@
       transform: translateY(-4px);
       box-shadow: 0 16px 32px rgba(61, 82, 69, 0.16);
     }
-    .service-card-clickable {
+
+    .service-select-card {
       cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
     }
-    .service-card-clickable:focus-visible {
-      outline: 2px solid #5B7A67;
-      outline-offset: 2px;
+    .service-select-card.is-selected {
+      border: 2px solid #496353;
+      background-color: #F4F8F5;
+      box-shadow: 0 14px 28px rgba(73, 99, 83, 0.18);
     }
-    .step-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #5B7A67, #3D5245);
+    .service-picked-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      background-color: #3D5245;
       color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: none;
+      box-shadow: 0 4px 10px rgba(38, 50, 44, 0.25);
     }
+    .service-select-card.is-selected .service-picked-badge {
+      display: inline-block;
+    }
+    .detail-draft-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #C6D6CD;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(61, 82, 69, 0.09);
+    }
+    .prefix-pill {
+      background-color: #E3ECE7;
+      color: #3D5245;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .step-badge {
+     width: 36px;
+     height: 36px;
+     border-radius: 10px;
+     background: linear-gradient(135deg, #5B7A67, #3D5245);
+     color: #FFFFFF;
+     display: inline-flex; align-items: center;
+     justify-content: center;
+     font-weight: bold;
+     box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25);
+    }
+
     .service-img {
       width: 100%;
-      height: 120px;
+      height: 132px;
       object-fit: cover;
       border-radius: 12px 12px 0 0;
     }
-    .modal-service-img {
-      width: 100%;
-      height: 165px;
-      object-fit: cover;
-      border-radius: 12px;
+    @media (min-width: 768px) {
+      .service-img { height: 145px; }
     }
 
-    .cs-float-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; }
+    /* Widget CS Melayang + Animasi Bubble */
+    .cs-float-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; }
     .cs-bubble-hint {
       background: #FFFFFF; color: #26322C; padding: 7px 14px; border-radius: 14px 14px 4px 14px;
       font-size: 0.8rem; font-weight: 600; box-shadow: 0 6px 20px rgba(38, 50, 44, 0.14);
       border: 1px solid #DCE5E0; margin-bottom: 10px;
       animation: floatBounce 3s ease-in-out infinite;
+    }
+    @media (max-width: 576px) {
+      .cs-float-wrap { bottom: 16px; right: 16px; }
+      .cs-bubble-hint { font-size: 0.74rem; padding: 6px 11px; }
+      .cs-btn-circle { width: 50px !important; height: 50px !important; }
     }
     @keyframes floatBounce {
       0%, 100% { transform: translateY(0); }
@@ -194,7 +234,7 @@
       100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
     .cs-chat-box {
-      width: 310px; max-width: calc(100vw - 36px);
+      width: 310px; max-width: calc(100vw - 32px);
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
       border: 1px solid #D5E2DB; border-radius: 18px;
       box-shadow: 0 14px 36px rgba(38, 50, 44, 0.18);
@@ -203,11 +243,11 @@
     .cs-chat-header { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; padding: 14px 16px; }
 
     .footer-custom {
-      background-color: #FFFFFF;
-      border-top: 1px solid #DCE5E0;
-      box-shadow: 0 -4px 16px rgba(38, 50, 44, 0.03);
-      padding-top: 1.5rem;
-      padding-bottom: 95px;
+     background-color: #FFFFFF;
+     border-top: 1px solid #DCE5E0;
+     box-shadow: 0 -4px 16px rgba(38, 50, 44, 0.03);
+     padding-top: 1.5rem;
+     padding-bottom: 95px;
     }
   </style>
 </head>
@@ -230,8 +270,8 @@
   <div class="hero-slide slide-4"></div>
   <div class="hero-overlay"></div>
 
-  <div class="container hero-content py-4" style="max-width: 760px;">
-    <div class="text-center px-2">
+  <div class="container hero-content py-4 py-md-5" style="max-width: 760px;">
+    <div class="text-center px-2 px-md-3">
       <span class="badge-glass mb-3 d-inline-block">Transparan • Real-Time • Terintegrasi WhatsApp</span>
       <h1 class="fs-2 fs-md-1 fw-bold mb-3">Kabar Progres Jasa & Pesanan dalam Satu Kode Nota</h1>
       <p class="small fs-md-6 mb-0" style="color: #F2F6F4; line-height: 1.65;">
@@ -243,29 +283,29 @@
 </header>
 
 <section class="py-4 py-md-5">
-  <div class="container" style="max-width: 960px;">
-    <div class="glass-panel p-4 p-md-5">
+  <div class="container px-3 px-md-4" style="max-width: 960px;">
+    <div class="glass-panel p-3 p-sm-4 p-md-5">
       <div class="text-center mb-4">
         <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: rgba(91, 122, 103, 0.14); color: #516C5D;">Cara Kerja Sistem</span>
         <h5 class="fw-bold mb-0">Alur Kerja KabarJasa</h5>
       </div>
-      <div class="row g-3 text-center">
+      <div class="row g-3 g-md-4 text-center">
         <div class="col-md-4">
-          <div class="glass-card p-4 h-100">
+          <div class="glass-card p-3 p-md-4 h-100">
             <div class="step-badge mb-3">1</div>
             <h6 class="fw-bold">Catat & Foto Awal</h6>
             <p class="text-muted small mb-0">Admin mencatat pesanan baru, mengunggah foto kondisi awal, dan sistem membuat kode nota unik otomatis.</p>
           </div>
         </div>
         <div class="col-md-4">
-          <div class="glass-card p-4 h-100">
+          <div class="glass-card p-3 p-md-4 h-100">
             <div class="step-badge mb-3">2</div>
             <h6 class="fw-bold">Update Bukti Pengerjaan</h6>
             <p class="text-muted small mb-0">Teknisi memperbarui status pengerjaan beserta foto tahap proses dan hasil akhir langsung dari HP atau laptop.</p>
           </div>
         </div>
         <div class="col-md-4">
-          <div class="glass-card p-4 h-100">
+          <div class="glass-card p-3 p-md-4 h-100">
             <div class="step-badge mb-3">3</div>
             <h6 class="fw-bold">Kabari ke WhatsApp</h6>
             <p class="text-muted small mb-0">Sekali klik tombol kirim, pelanggan langsung menerima pesan otomatis beserta tautan bukti foto di WhatsApp.</p>
@@ -277,108 +317,103 @@
 </section>
 
 <section class="pb-5">
-  <div class="container" style="max-width: 960px;">
+  <div class="container px-3 px-md-4" style="max-width: 960px;">
     <div class="text-center mb-4">
       <h5 class="fw-bold" style="color: #2F4237;">Fleksibel untuk Berbagai Jenis Usaha Jasa</h5>
-      <p class="small mb-0" style="color: #52665B;">Klik salah satu kartu bidang usaha untuk melihat opsi cek nota, masuk admin, atau tanya layanan.</p>
+      <p class="small mb-1" style="color: #52665B;">Dapat disesuaikan untuk UMKM maupun bengkel spesialis.</p>
+      <p class="small mb-0 fw-semibold" style="color: #3D5245;">Klik salah satu kartu untuk memilih layanan &amp; kirim permintaan:</p>
     </div>
-    <div class="row g-3">
+
+    <div class="row g-3 g-md-4" id="serviceCardsGrid">
       <div class="col-6 col-md-3">
-        <div
-          class="glass-card service-card-clickable overflow-hidden text-center h-100"
-          role="button"
-          tabindex="0"
-          data-service-key="srv"
-          aria-label="Pilih bidang usaha Servis & Bengkel"
-        >
+        <div class="glass-card service-select-card overflow-hidden text-center h-100" role="radio" tabindex="0" aria-checked="false" data-key="SRV" data-label="Servis & Bengkel">
+          <span class="service-picked-badge">&#10003; Dipilih</span>
           <img src="https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Servis & Bengkel">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Servis & Bengkel</h6>
-            <p class="text-muted small mb-2" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
-            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
+            <p class="text-muted small mb-0" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          class="glass-card service-card-clickable overflow-hidden text-center h-100"
-          role="button"
-          tabindex="0"
-          data-service-key="lnd"
-          aria-label="Pilih bidang usaha Laundry & Cuci Sepatu"
-        >
+        <div class="glass-card service-select-card overflow-hidden text-center h-100" role="radio" tabindex="0" aria-checked="false" data-key="LND" data-label="Laundry & Cuci Sepatu">
+          <span class="service-picked-badge">&#10003; Dipilih</span>
           <img src="https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Laundry & Cuci Sepatu">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Laundry & Cuci Sepatu</h6>
-            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
-            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
+            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          class="glass-card service-card-clickable overflow-hidden text-center h-100"
-          role="button"
-          tabindex="0"
-          data-service-key="jht"
-          aria-label="Pilih bidang usaha Jahit & Konveksi"
-        >
+        <div class="glass-card service-select-card overflow-hidden text-center h-100" role="radio" tabindex="0" aria-checked="false" data-key="JHT" data-label="Jahit & Konveksi">
+          <span class="service-picked-badge">&#10003; Dipilih</span>
           <img src="https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Jahit & Konveksi">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Jahit & Konveksi</h6>
-            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
-            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
+            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div
-          class="glass-card service-card-clickable overflow-hidden text-center h-100"
-          role="button"
-          tabindex="0"
-          data-service-key="prt"
-          aria-label="Pilih bidang usaha Studio & Percetakan"
-        >
+        <div class="glass-card service-select-card overflow-hidden text-center h-100" role="radio" tabindex="0" aria-checked="false" data-key="PRT" data-label="Studio & Percetakan">
+          <span class="service-picked-badge">&#10003; Dipilih</span>
           <img src="https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Studio & Percetakan">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Studio & Percetakan</h6>
-            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
-            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
+            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Form detail pilihan layanan (muncul otomatis setelah klik kartu) -->
+    <div id="panelDetailJasa" class="detail-draft-box p-3 p-md-4 mt-4 d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-2 mb-3">
+        <div>
+          <small class="text-muted d-block">Detail Pilihan Layanan</small>
+          <h6 class="fw-bold mb-0" id="judulDetailJasa" style="color: #2F4237;">&#10003; Dipilih: -</h6>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="prefix-pill" id="previewPrefixNota">Format: SRV-...</span>
+          <button type="button" id="btnTutupDetail" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.76rem;">Tutup</button>
+        </div>
+      </div>
+
+      <form id="formDraftLayanan">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold mb-2" style="color: #3D5245;">Pilih jenis layanan</label>
+          <div id="opsiRadioSub" class="row g-2"></div>
+        </div>
+
+        <div id="wrapSubLainnya" class="mb-3 d-none">
+          <label for="inputSubLainnya" class="form-label small fw-semibold mb-1" style="color: #3D5245;">Tulis jenis layanan lainnya</label>
+          <input type="text" id="inputSubLainnya" class="form-control form-control-sm" maxlength="80" placeholder="Contoh: Servis dispenser, cuci sofa, bordir logo...">
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="inputNamaDraft" class="form-label small fw-semibold mb-1" style="color: #3D5245;">Nama</label>
+            <input type="text" id="inputNamaDraft" class="form-control form-control-sm" placeholder="Nama pelanggan" required>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="inputWaDraft" class="form-label small fw-semibold mb-1" style="color: #3D5245;">No. WhatsApp</label>
+            <input type="tel" id="inputWaDraft" class="form-control form-control-sm" inputmode="numeric" maxlength="15" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="Contoh: 081234567890" required>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+          <button type="submit" id="btnKirimDraft" class="btn btn-sage fw-semibold px-4">Kirim Permintaan</button>
+        </div>
+
+        <div id="statusDraftLayanan" class="alert alert-success py-2 px-3 small mt-3 mb-0 d-none"></div>
+      </form>
     </div>
   </div>
 </section>
 
-<!-- Modal Pilihan Bidang Usaha -->
-<div class="modal fade" id="modalLayanan" tabindex="-1" aria-labelledby="modalLayananLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0" style="border-radius: 18px;">
-      <div class="modal-header border-0 pb-2">
-        <div>
-          <span class="badge rounded-pill mb-1" id="modalLayananKode" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245;">Prefix: SRV</span>
-          <h5 class="modal-title fw-bold" id="modalLayananLabel">Bidang Usaha</h5>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body pt-0">
-        <img id="modalLayananImg" src="" alt="" class="modal-service-img mb-3">
-        <p id="modalLayananDesc" class="text-muted small mb-3"></p>
-        <div class="d-grid gap-2">
-          <a id="btnCekNotaLayanan" href="cek.html" class="btn btn-outline-sage fw-semibold">Cek Nota di Halaman Pelanggan</a>
-          <a id="btnAdminLayanan" href="login.html" class="btn btn-sage fw-semibold">Masuk Admin & Catat Pesanan</a>
-          <button type="button" id="btnTanyaCsLayanan" class="btn btn-light border fw-semibold" style="color: #3D5245;">
-            Tanya Layanan Ini ke Bantuan
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <footer class="footer-custom text-center small">
-  <div class="container">
+  <div class="container px-3">
     <p class="mb-1 fw-bold" style="color: #3D5245;">KabarJasa</p>
     <p class="text-muted mb-1">Sistem Pemantauan Progres Layanan & Jasa Berbasis Web Real-Time.</p>
     <p class="text-muted mb-0" style="font-size: 0.8rem;">&copy; 2026 KabarJasa. Seluruh Hak Cipta Dilindungi.</p>
@@ -423,102 +458,12 @@
   </button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  const LAYANAN_INFO = {
-    srv: {
-      title: "Servis & Bengkel",
-      prefix: "SRV",
-      sampleNota: "SRV-102",
-      desc: "Cocok untuk servis HP, laptop, AC, motor, dan peralatan elektronik dengan bukti kondisi awal sebelum dibongkar.",
-      img: "https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-    },
-    lnd: {
-      title: "Laundry & Cuci Sepatu",
-      prefix: "LND",
-      sampleNota: "",
-      desc: "Memudahkan dokumentasi noda atau kondisi awal sepatu, tas, helm, dan laundry satuan hingga siap diambil.",
-      img: "https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-    },
-    jht: {
-      title: "Jahit & Konveksi",
-      prefix: "JHT",
-      sampleNota: "",
-      desc: "Membantu pelanggan memantau progres seragam, permak pakaian, atau sablon custom dari tahap potong sampai finishing.",
-      img: "https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-    },
-    prt: {
-      title: "Studio & Percetakan",
-      prefix: "PRT",
-      sampleNota: "PRT-101",
-      desc: "Praktis untuk cetak banner, undangan, bingkai, dan kerajinan dengan konfirmasi hasil cetak sebelum dikirim.",
-      img: "https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-    }
-  };
-
-  const modalEl = document.getElementById('modalLayanan');
-  const modalLayanan = new bootstrap.Modal(modalEl);
-  let selectedService = LAYANAN_INFO.srv;
-
-  function openServiceModal(key) {
-    const info = LAYANAN_INFO[key];
-    if (!info) return;
-    selectedService = info;
-
-    document.getElementById('modalLayananLabel').textContent = info.title;
-    document.getElementById('modalLayananKode').textContent = `Prefix: ${info.prefix}`;
-    document.getElementById('modalLayananDesc').textContent = info.desc;
-
-    const modalImg = document.getElementById('modalLayananImg');
-    modalImg.src = info.img;
-    modalImg.alt = info.title;
-
-    const btnCek = document.getElementById('btnCekNotaLayanan');
-    btnCek.href = info.sampleNota
-      ? `cek.html?nota=${encodeURIComponent(info.sampleNota)}`
-      : `cek.html`;
-    btnCek.textContent = info.sampleNota
-      ? `Cek Nota Contoh (${info.sampleNota})`
-      : `Cek Nota di Halaman Pelanggan`;
-
-    const btnAdmin = document.getElementById('btnAdminLayanan');
-    btnAdmin.href = `login.html?layanan=${encodeURIComponent(info.prefix)}`;
-
-    modalLayanan.show();
-  }
-
-  document.querySelectorAll('.service-card-clickable').forEach((card) => {
-    card.addEventListener('click', () => openServiceModal(card.dataset.serviceKey));
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openServiceModal(card.dataset.serviceKey);
-      }
-    });
-  });
-
-  document.getElementById('btnTanyaCsLayanan').addEventListener('click', () => {
-    modalLayanan.hide();
-    const chatBox = document.getElementById('csChatBox');
-    const hint = document.getElementById('csBubbleHint');
-    const kategori = document.getElementById('csKategori');
-    const pesan = document.getElementById('csPesan');
-
-    kategori.value = "Tanya Layanan / Pesanan";
-    if (!pesan.value.trim()) {
-      pesan.value = `Halo, saya ingin bertanya tentang penggunaan KabarJasa untuk bidang ${selectedService.title} (${selectedService.prefix}).`;
-    }
-    chatBox.style.display = 'block';
-    hint.style.display = 'none';
-    pesan.focus();
-  });
-</script>
-
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const FORMSPREE_ENDPOINT = "https://formspree.io/f/xaeogylo";
+  const DRAFT_STORAGE_KEY = "kabarjasa_draft_pesanan_v1";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAgo-fw-YwrvOq1ONO1Z5V7ElHZu41cndQ",
@@ -531,6 +476,158 @@
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = getFirestore(app);
+
+  const SUB_KATEGORI = {
+    SRV: {
+      prefix: "SRV",
+      options: ["Servis HP", "Servis Laptop", "Servis Kulkas", "Servis TV", "Lainnya"]
+    },
+    LND: {
+      prefix: "LND",
+      options: ["Laundry Kiloan", "Cuci Sepatu", "Cuci Tas & Topi", "Cuci Helm", "Lainnya"]
+    },
+    JHT: {
+      prefix: "JHT",
+      options: ["Permak Pakaian", "Seragam Custom", "Sablon Kaos", "Ganti Resleting", "Lainnya"]
+    },
+    PRT: {
+      prefix: "PRT",
+      options: ["Cetak Banner", "Undangan", "Bingkai & Foto", "Brosur & Stiker", "Lainnya"]
+    }
+  };
+
+  const cards = Array.from(document.querySelectorAll(".service-select-card"));
+  const panelDetail = document.getElementById("panelDetailJasa");
+  const judulDetail = document.getElementById("judulDetailJasa");
+  const previewPrefix = document.getElementById("previewPrefixNota");
+  const opsiRadioSub = document.getElementById("opsiRadioSub");
+  const wrapSubLainnya = document.getElementById("wrapSubLainnya");
+  const inputSubLainnya = document.getElementById("inputSubLainnya");
+  const statusDraft = document.getElementById("statusDraftLayanan");
+  const btnKirimDraft = document.getElementById("btnKirimDraft");
+
+  let activeCategory = null;
+
+  function toggleSubLainnya() {
+    const selected = document.querySelector('input[name="subKategoriRadio"]:checked');
+    const isOther = selected && selected.value === "Lainnya";
+    wrapSubLainnya.classList.toggle("d-none", !isOther);
+    if (isOther) inputSubLainnya.focus();
+  }
+
+  function renderSubRadios(key) {
+    const cfg = SUB_KATEGORI[key] || SUB_KATEGORI.SRV;
+    opsiRadioSub.innerHTML = "";
+
+    cfg.options.forEach((opt, idx) => {
+      const id = `subOpt_${key}_${idx}`;
+      const col = document.createElement("div");
+      col.className = "col-6 col-sm-4";
+      col.innerHTML = `
+        <div class="form-check bg-light border rounded-3 px-3 py-2 h-100">
+          <input class="form-check-input" type="radio" name="subKategoriRadio" id="${id}" value="${opt}" ${idx === 0 ? "checked" : ""}>
+          <label class="form-check-label small fw-medium w-100" for="${id}" style="cursor:pointer;">${opt}</label>
+        </div>
+      `;
+      opsiRadioSub.appendChild(col);
+    });
+
+    opsiRadioSub.querySelectorAll('input[name="subKategoriRadio"]').forEach((radio) => {
+      radio.addEventListener("change", toggleSubLainnya);
+    });
+
+    inputSubLainnya.value = "";
+    toggleSubLainnya();
+  }
+
+  function selectCard(cardEl) {
+    const key = cardEl.dataset.key;
+    const label = cardEl.dataset.label;
+    const cfg = SUB_KATEGORI[key] || SUB_KATEGORI.SRV;
+
+    cards.forEach((c) => {
+      const active = c === cardEl;
+      c.classList.toggle("is-selected", active);
+      c.setAttribute("aria-checked", String(active));
+    });
+
+    activeCategory = { key, label, prefix: cfg.prefix };
+    judulDetail.innerHTML = `&#10003; Dipilih: ${label}`;
+    previewPrefix.textContent = `Format: ${cfg.prefix}-...`;
+    statusDraft.classList.add("d-none");
+
+    renderSubRadios(key);
+    panelDetail.classList.remove("d-none");
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener("click", () => selectCard(card));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectCard(card);
+      }
+    });
+  });
+
+  document.getElementById("btnTutupDetail").addEventListener("click", () => {
+    panelDetail.classList.add("d-none");
+    cards.forEach((c) => {
+      c.classList.remove("is-selected");
+      c.setAttribute("aria-checked", "false");
+    });
+    activeCategory = null;
+  });
+
+  document.getElementById("formDraftLayanan").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activeCategory) return;
+
+    btnKirimDraft.disabled = true;
+    btnKirimDraft.textContent = "Mengirim...";
+
+    const checked = document.querySelector('input[name="subKategoriRadio"]:checked');
+    const pilihanSub = checked ? checked.value : "Lainnya";
+    const teksLainnya = inputSubLainnya.value.trim();
+    const layananFinal = pilihanSub === "Lainnya" ? (teksLainnya || "Lainnya") : pilihanSub;
+
+    const nama = document.getElementById("inputNamaDraft").value.trim();
+    const wa = document.getElementById("inputWaDraft").value.trim();
+    const kodeDraft = `${activeCategory.prefix}-DRAFT-${String(Date.now()).slice(-4)}`;
+
+    const draftItem = {
+      kode_draft: kodeDraft,
+      prefix_nota: activeCategory.prefix,
+      kategori_utama: activeCategory.label,
+      layanan: layananFinal,
+      nama_pelanggan: nama,
+      no_wa: wa,
+      status_draft: "Menunggu Verifikasi Admin",
+      waktu_buat: Date.now()
+    };
+
+    try {
+      const existing = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      list.unshift(draftItem);
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {}
+
+    try {
+      await addDoc(collection(db, "draft_pesanan"), draftItem);
+    } catch (firestoreErr) {
+      console.warn("Draft Firestore gagal disimpan:", firestoreErr);
+    }
+
+    statusDraft.textContent = `Permintaan ${kodeDraft} (${activeCategory.label} — ${layananFinal}) atas nama ${nama} masuk ke antrean verifikasi admin.`;
+    statusDraft.classList.remove("d-none");
+    document.getElementById("formDraftLayanan").reset();
+    renderSubRadios(activeCategory.key);
+    btnKirimDraft.disabled = false;
+    btnKirimDraft.textContent = "Kirim Permintaan";
+  });
+
+  // Widget CS
   const chatBox = document.getElementById('csChatBox');
   const hint = document.getElementById('csBubbleHint');
 
