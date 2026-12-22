@@ -21,13 +21,24 @@
 
     body > * { position: relative; z-index: 1; }
     .navbar-custom { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #DCE5E0; box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04); }
+    .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
+    @media (max-width: 576px) {
+      .navbar-brand { font-size: 1.15rem !important; }
+      .nav-btn { font-size: 0.75rem; padding: 5px 10px; }
+    }
     .card-custom { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.92); border-radius: 18px; box-shadow: 0 12px 32px rgba(47, 62, 53, 0.08); }
     .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: 1px solid #5B7A67; }
     .btn-sage:hover { background-color: #496353; color: #FFFFFF; }
-    .step-badge { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; background-color: #E3ECE7; color: #5C6F64; }
+    .step-badge { padding: 7px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; background-color: #E3ECE7; color: #5C6F64; line-height: 1.25; }
+    @media (max-width: 576px) {
+      .step-badge { padding: 7px 6px; font-size: 0.7rem; border-radius: 14px; }
+    }
     .step-active { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25); }
     .badge-kategori { background-color: #E3ECE7; color: #3D5245; font-weight: 600; }
-    .img-preview { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #D5E2DB; background-color: #EDF3F0; }
+    .img-preview { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; border: 1px solid #D5E2DB; background-color: #EDF3F0; }
+    @media (max-width: 576px) {
+      .img-preview { height: 105px; border-radius: 10px; }
+    }
     .form-control:focus {
       border-color: #5B7A67;
       box-shadow: 0 0 0 0.2rem rgba(91, 122, 103, 0.18);
@@ -37,9 +48,9 @@
 <body>
 
 <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
-  <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center">
+  <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
     <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
-    <a href="index.html" class="btn btn-outline-secondary btn-sm px-3 fw-semibold" style="border-radius: 8px;">← Beranda</a>
+    <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">&larr; Beranda</a>
   </div>
 </nav>
 
@@ -50,16 +61,16 @@
   </div>
 
   <div class="card-custom p-3 p-md-4 mb-4">
-    <form id="formCari" class="d-flex gap-2">
+    <form id="formCari" class="d-flex gap-2 align-items-stretch">
       <input type="text" id="inputNota" class="form-control form-control-lg" placeholder="Contoh: SRV-101, LND-101, JHT-101" required>
-      <button type="submit" id="btnCek" class="btn btn-sage px-4 fw-semibold">Cek</button>
+      <button type="submit" id="btnCek" class="btn btn-sage px-3 px-sm-4 fw-semibold text-nowrap">Cek</button>
     </form>
   </div>
 
   <div id="pesanInfo" class="text-center text-muted small my-4 d-none"></div>
 
   <div id="hasilContainer" class="card-custom p-3 p-md-4 d-none">
-    <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-3 mb-3">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2 border-bottom pb-3 mb-3">
       <div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="text-muted small">Kode Nota: <strong id="tampilNota"></strong></span>
@@ -68,11 +79,11 @@
         <h5 class="fw-bold mb-0 mt-1" id="tampilBarang"></h5>
         <span class="text-muted small" id="tampilPelanggan"></span>
       </div>
-      <span class="badge bg-secondary px-3 py-2" id="tampilStatusBadge"></span>
+      <span class="badge bg-secondary px-3 py-2 align-self-start align-self-sm-center text-nowrap" id="tampilStatusBadge"></span>
     </div>
 
-    <div class="d-flex justify-content-between text-center my-3 gap-1">
-      <div id="step1" class="step-badge flex-fill">1. Diterima</div>
+    <div class="d-flex justify-content-between text-center my-3 gap-1 gap-sm-2">
+      <div id="step1" class="step-badge flex-fill">1. Diterima Admin</div>
       <div id="step2" class="step-badge flex-fill">2. Diproses</div>
       <div id="step3" class="step-badge flex-fill">3. Siap Diambil</div>
     </div>
@@ -82,7 +93,7 @@
       <p class="mb-0 fw-medium" id="tampilCatatan">-</p>
     </div>
 
-    <div class="row g-2 mt-2 text-center">
+    <div class="row g-2 g-sm-3 mt-2 text-center">
       <div class="col-4">
         <span class="text-muted small d-block mb-1 fw-semibold">1. Awal</span>
         <img id="fotoBefore" src="" alt="Belum ada foto" class="img-preview">
@@ -134,7 +145,7 @@
   }
 
   function terapkanWarnaBadgeStatus(el, status) {
-    el.className = "badge px-3 py-2";
+    el.className = "badge px-3 py-2 align-self-start align-self-sm-center text-nowrap";
     if (status === "Siap Diambil") {
       el.classList.add("bg-success");
     } else if (status === "Diproses") {
@@ -165,19 +176,20 @@
       if (docSnap.exists()) {
         const data = docSnap.data();
         const statusEl = document.getElementById('tampilStatusBadge');
+        const statusTampil = data.status === "Diterima" ? "Diterima Admin" : (data.status || "Diterima Admin");
 
         document.getElementById('tampilNota').textContent = kodeBersih;
         document.getElementById('tampilKategori').textContent = deteksiKategori(data, kodeBersih);
         document.getElementById('tampilBarang').textContent = data.nama_barang || "-";
         document.getElementById('tampilPelanggan').textContent = "Pelanggan: " + (data.nama_pelanggan || "-");
-        statusEl.textContent = data.status || "Diterima";
-        terapkanWarnaBadgeStatus(statusEl, data.status);
+        statusEl.textContent = statusTampil;
+        terapkanWarnaBadgeStatus(statusEl, statusTampil);
         document.getElementById('tampilCatatan').textContent = data.catatan_teknisi || "Sedang dalam antrean pengerjaan.";
 
         ['step1', 'step2', 'step3'].forEach(id => document.getElementById(id).classList.remove('step-active'));
         document.getElementById('step1').classList.add('step-active');
-        if (data.status === 'Diproses' || data.status === 'Siap Diambil') document.getElementById('step2').classList.add('step-active');
-        if (data.status === 'Siap Diambil') document.getElementById('step3').classList.add('step-active');
+        if (statusTampil === 'Diproses' || statusTampil === 'Siap Diambil') document.getElementById('step2').classList.add('step-active');
+        if (statusTampil === 'Siap Diambil') document.getElementById('step3').classList.add('step-active');
 
         document.getElementById('fotoBefore').src = data.foto_before || imgKosong;
         document.getElementById('fotoProses').src = data.foto_proses || imgKosong;
@@ -204,8 +216,9 @@
   const urlParams = new URLSearchParams(window.location.search);
   const notaOtomatis = urlParams.get('nota');
   if (notaOtomatis) {
-    document.getElementById('inputNota').value = notaOtomatis;
-    cariPesanan(notaOtomatis);
+    const notaRapih = notaOtomatis.trim().toUpperCase();
+    document.getElementById('inputNota').value = notaRapih;
+    cariPesanan(notaRapih);
   }
 </script>
 </body>
