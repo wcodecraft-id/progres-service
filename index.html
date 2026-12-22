@@ -30,7 +30,7 @@
     position: relative;
     z-index: 1;
   }
-    
+
     .navbar-custom {
       background-color: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
@@ -42,7 +42,6 @@
     .btn-outline-sage { border: 1px solid #5B7A67; color: #3D5245; background-color: transparent; }
     .btn-outline-sage:hover { background-color: #5B7A67; color: #FFFFFF; }
 
-    /* Ukuran tombol navigasi responsif agar 1 baris rapi di HP & Laptop */
     .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 576px) {
       .navbar-brand { font-size: 1.15rem !important; }
@@ -98,29 +97,29 @@
       background: radial-gradient(circle at center, rgba(18, 26, 22, 0.82) 0%, rgba(28, 40, 33, 0.68) 100%);
       z-index: 1;
     }
-    .hero-content { 
-     position: relative; 
-     z-index: 2; 
-     color: #FFFFFF; 
-     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); 
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
     }
-    .badge-glass { 
-     background: rgba(255, 255, 255, 0.18); 
-     border: 1px solid rgba(255, 255, 255, 0.35); 
-     color: #FFFFFF; 
-     padding: 5px 14px; 
-     border-radius: 50px; 
-     font-size: 0.78rem; 
-     backdrop-filter: blur(8px); 
-     -webkit-backdrop-filter: blur(8px); 
+    .badge-glass {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    .glass-panel { 
-     background: rgba(255, 255, 255, 0.68); 
-     backdrop-filter: blur(14px); 
-     -webkit-backdrop-filter: blur(14px); 
-     border: 1px solid rgba(255, 255, 255, 0.92); 
-     border-radius: 20px; 
-     box-shadow: 0 12px 32px rgba(47, 62, 53, 0.07); 
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(47, 62, 53, 0.07);
     }
     .glass-card {
       background: #FFFFFF;
@@ -134,39 +133,38 @@
       transform: translateY(-4px);
       box-shadow: 0 16px 32px rgba(61, 82, 69, 0.16);
     }
-    .step-badge { 
-     width: 36px; 
-     height: 36px; 
-     border-radius: 10px; 
-     background: linear-gradient(135deg, #5B7A67, #3D5245); 
-     color: #FFFFFF; 
-     display: inline-flex; align-items: center; 
-     justify-content: center; 
-     font-weight: bold; 
-     box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25); 
+    .service-card-clickable {
+      cursor: pointer;
     }
-    .icon-box { 
-     width: 48px; 
-     height: 48px; 
-     border-radius: 14px; 
-     display: inline-flex; 
-     align-items: center; 
-     justify-content: center; 
+    .service-card-clickable:focus-visible {
+      outline: 2px solid #5B7A67;
+      outline-offset: 2px;
     }
-    .icon-box img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
+    .step-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #5B7A67, #3D5245);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(91, 122, 103, 0.25);
     }
-
     .service-img {
       width: 100%;
       height: 120px;
       object-fit: cover;
       border-radius: 12px 12px 0 0;
     }
+    .modal-service-img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
 
-    /* Widget CS Melayang + Animasi Bubble */
     .cs-float-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 1050; display: flex; flex-direction: column; align-items: flex-end; }
     .cs-bubble-hint {
       background: #FFFFFF; color: #26322C; padding: 7px 14px; border-radius: 14px 14px 4px 14px;
@@ -204,12 +202,12 @@
     }
     .cs-chat-header { background: linear-gradient(135deg, #5B7A67, #3D5245); color: #FFFFFF; padding: 14px 16px; }
 
-    .footer-custom { 
-     background-color: #FFFFFF; 
-     border-top: 1px solid #DCE5E0; 
-     box-shadow: 0 -4px 16px rgba(38, 50, 44, 0.03);
-     padding-top: 1.5rem;
-     padding-bottom: 95px;
+    .footer-custom {
+      background-color: #FFFFFF;
+      border-top: 1px solid #DCE5E0;
+      box-shadow: 0 -4px 16px rgba(38, 50, 44, 0.03);
+      padding-top: 1.5rem;
+      padding-bottom: 95px;
     }
   </style>
 </head>
@@ -237,7 +235,7 @@
       <span class="badge-glass mb-3 d-inline-block">Transparan • Real-Time • Terintegrasi WhatsApp</span>
       <h1 class="fs-2 fs-md-1 fw-bold mb-3">Kabar Progres Jasa & Pesanan dalam Satu Kode Nota</h1>
       <p class="small fs-md-6 mb-0" style="color: #F2F6F4; line-height: 1.65;">
-        Pantau perkembangan pengerjaan barang dan layanan secara langsung melalui bukti foto tahap 
+        Pantau perkembangan pengerjaan barang dan layanan secara langsung melalui bukti foto tahap
         <strong>Awal, Proses, dan Hasil Akhir</strong> tanpa perlu menanyakan status berulang kali.
       </p>
     </div>
@@ -281,49 +279,103 @@
 <section class="pb-5">
   <div class="container" style="max-width: 960px;">
     <div class="text-center mb-4">
-      <h5 class="fw-bold" style="color:  #2F4237;">Fleksibel untuk Berbagai Jenis Usaha Jasa</h5>
-      <p class="text-small" style="color:  #52665B;">Dapat disesuaikan untuk UMKM maupun bengkel spesialis.</p>
+      <h5 class="fw-bold" style="color: #2F4237;">Fleksibel untuk Berbagai Jenis Usaha Jasa</h5>
+      <p class="small mb-0" style="color: #52665B;">Klik salah satu kartu bidang usaha untuk melihat opsi cek nota, masuk admin, atau tanya layanan.</p>
     </div>
     <div class="row g-3">
       <div class="col-6 col-md-3">
-        <div class="glass-card overflow-hidden text-center h-100">
+        <div
+          class="glass-card service-card-clickable overflow-hidden text-center h-100"
+          role="button"
+          tabindex="0"
+          data-service-key="srv"
+          aria-label="Pilih bidang usaha Servis & Bengkel"
+        >
           <img src="https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Servis & Bengkel">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Servis & Bengkel</h6>
-            <p class="text-muted small mb-0" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
+            <p class="text-muted small mb-2" style="font-size: 0.78rem;">HP, laptop, AC, motor, dan peralatan elektronik.</p>
+            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="glass-card overflow-hidden text-center h-100">
+        <div
+          class="glass-card service-card-clickable overflow-hidden text-center h-100"
+          role="button"
+          tabindex="0"
+          data-service-key="lnd"
+          aria-label="Pilih bidang usaha Laundry & Cuci Sepatu"
+        >
           <img src="https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Laundry & Cuci Sepatu">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Laundry & Cuci Sepatu</h6>
-            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
+            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Treatment sepatu, tas, helm, dan laundry satuan.</p>
+            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="glass-card overflow-hidden text-center h-100">
+        <div
+          class="glass-card service-card-clickable overflow-hidden text-center h-100"
+          role="button"
+          tabindex="0"
+          data-service-key="jht"
+          aria-label="Pilih bidang usaha Jahit & Konveksi"
+        >
           <img src="https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Jahit & Konveksi">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Jahit & Konveksi</h6>
-            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
+            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Pesanan seragam, permak pakaian, dan sablon custom.</p>
+            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
           </div>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="glass-card overflow-hidden text-center h-100">
+        <div
+          class="glass-card service-card-clickable overflow-hidden text-center h-100"
+          role="button"
+          tabindex="0"
+          data-service-key="prt"
+          aria-label="Pilih bidang usaha Studio & Percetakan"
+        >
           <img src="https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" class="service-img" alt="Studio & Percetakan">
           <div class="p-3">
             <h6 class="fw-bold small mb-1">Studio & Percetakan</h6>
-            <p class="text-muted small mb-0" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
+            <p class="text-muted small mb-2" style="font-size: 0.78rem;">Cetak banner, undangan, bingkai, dan kerajinan.</p>
+            <span class="badge rounded-pill" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245; font-size: 0.7rem;">Pilih Opsi</span>
           </div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<!-- Modal Pilihan Bidang Usaha -->
+<div class="modal fade" id="modalLayanan" tabindex="-1" aria-labelledby="modalLayananLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0" style="border-radius: 18px;">
+      <div class="modal-header border-0 pb-2">
+        <div>
+          <span class="badge rounded-pill mb-1" id="modalLayananKode" style="background-color: rgba(91, 122, 103, 0.14); color: #3D5245;">Prefix: SRV</span>
+          <h5 class="modal-title fw-bold" id="modalLayananLabel">Bidang Usaha</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <img id="modalLayananImg" src="" alt="" class="modal-service-img mb-3">
+        <p id="modalLayananDesc" class="text-muted small mb-3"></p>
+        <div class="d-grid gap-2">
+          <a id="btnCekNotaLayanan" href="cek.html" class="btn btn-outline-sage fw-semibold">Cek Nota di Halaman Pelanggan</a>
+          <a id="btnAdminLayanan" href="login.html" class="btn btn-sage fw-semibold">Masuk Admin & Catat Pesanan</a>
+          <button type="button" id="btnTanyaCsLayanan" class="btn btn-light border fw-semibold" style="color: #3D5245;">
+            Tanya Layanan Ini ke Bantuan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <footer class="footer-custom text-center small">
   <div class="container">
@@ -371,6 +423,97 @@
   </button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const LAYANAN_INFO = {
+    srv: {
+      title: "Servis & Bengkel",
+      prefix: "SRV",
+      sampleNota: "SRV-102",
+      desc: "Cocok untuk servis HP, laptop, AC, motor, dan peralatan elektronik dengan bukti kondisi awal sebelum dibongkar.",
+      img: "https://images.unsplash.com/photo-1730389433457-dc2f357d8a46?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    lnd: {
+      title: "Laundry & Cuci Sepatu",
+      prefix: "LND",
+      sampleNota: "",
+      desc: "Memudahkan dokumentasi noda atau kondisi awal sepatu, tas, helm, dan laundry satuan hingga siap diambil.",
+      img: "https://images.unsplash.com/photo-1615441210624-0e152ee86117?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    jht: {
+      title: "Jahit & Konveksi",
+      prefix: "JHT",
+      sampleNota: "",
+      desc: "Membantu pelanggan memantau progres seragam, permak pakaian, atau sablon custom dari tahap potong sampai finishing.",
+      img: "https://images.unsplash.com/photo-1642693252481-0af33a3f8c99?q=80&w=1127&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    prt: {
+      title: "Studio & Percetakan",
+      prefix: "PRT",
+      sampleNota: "PRT-101",
+      desc: "Praktis untuk cetak banner, undangan, bingkai, dan kerajinan dengan konfirmasi hasil cetak sebelum dikirim.",
+      img: "https://images.unsplash.com/photo-1677110496767-bcd33a348bb9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    }
+  };
+
+  const modalEl = document.getElementById('modalLayanan');
+  const modalLayanan = new bootstrap.Modal(modalEl);
+  let selectedService = LAYANAN_INFO.srv;
+
+  function openServiceModal(key) {
+    const info = LAYANAN_INFO[key];
+    if (!info) return;
+    selectedService = info;
+
+    document.getElementById('modalLayananLabel').textContent = info.title;
+    document.getElementById('modalLayananKode').textContent = `Prefix: ${info.prefix}`;
+    document.getElementById('modalLayananDesc').textContent = info.desc;
+
+    const modalImg = document.getElementById('modalLayananImg');
+    modalImg.src = info.img;
+    modalImg.alt = info.title;
+
+    const btnCek = document.getElementById('btnCekNotaLayanan');
+    btnCek.href = info.sampleNota
+      ? `cek.html?nota=${encodeURIComponent(info.sampleNota)}`
+      : `cek.html`;
+    btnCek.textContent = info.sampleNota
+      ? `Cek Nota Contoh (${info.sampleNota})`
+      : `Cek Nota di Halaman Pelanggan`;
+
+    const btnAdmin = document.getElementById('btnAdminLayanan');
+    btnAdmin.href = `login.html?layanan=${encodeURIComponent(info.prefix)}`;
+
+    modalLayanan.show();
+  }
+
+  document.querySelectorAll('.service-card-clickable').forEach((card) => {
+    card.addEventListener('click', () => openServiceModal(card.dataset.serviceKey));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openServiceModal(card.dataset.serviceKey);
+      }
+    });
+  });
+
+  document.getElementById('btnTanyaCsLayanan').addEventListener('click', () => {
+    modalLayanan.hide();
+    const chatBox = document.getElementById('csChatBox');
+    const hint = document.getElementById('csBubbleHint');
+    const kategori = document.getElementById('csKategori');
+    const pesan = document.getElementById('csPesan');
+
+    kategori.value = "Tanya Layanan / Pesanan";
+    if (!pesan.value.trim()) {
+      pesan.value = `Halo, saya ingin bertanya tentang penggunaan KabarJasa untuk bidang ${selectedService.title} (${selectedService.prefix}).`;
+    }
+    chatBox.style.display = 'block';
+    hint.style.display = 'none';
+    pesan.focus();
+  });
+</script>
+
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -413,7 +556,6 @@
     const pesan = document.getElementById('csPesan').value.trim();
 
     try {
-      // 1. Kirim notifikasi langsung ke Email Pengelola / Developer via Formspree
       const resEmail = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -429,7 +571,6 @@
         throw new Error("Gagal mengirim notifikasi email.");
       }
 
-      // 2. Simpan juga sebagai arsip di Firebase Firestore
       try {
         await addDoc(collection(db, "pesan_cs"), {
           kategori: kategori,
