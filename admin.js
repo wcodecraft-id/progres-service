@@ -286,6 +286,52 @@ async function hapusDraft(draft, options = {}) {
   }
 }
 
+async function kosongkanSemuaDraft() {
+  const daftarTarget = [...semuaDraft];
+  const draftAktifSebelumnya = draftAktif;
+
+  simpanDraftLokal([]);
+  daftarTarget.forEach((d) => {
+    if (d?.kode_draft) draftTerhapus.add(d.kode_draft);
+    if (d?._docId) draftTerhapus.add(d._docId);
+  });
+
+  semuaDraft = [];
+  draftAktif = null;
+  document.getElementById("infoDraftAktif")?.classList.add("d-none");
+  resetFormTambah();
+  renderDraftUtama();
+
+  const docsToDelete = daftarTarget.filter((d) => d?._docId);
+  if (!docsToDelete.length) return;
+
+  const results = await Promise.allSettled(
+    docsToDelete.map((d) => deleteDoc(doc(db, KOLEKSI_DRAFT, d._docId)))
+  );
+
+  const gagal = [];
+  results.forEach((res, idx) => {
+    const item = docsToDelete[idx];
+    if (res.status === "rejected") {
+      console.warn("Gagal menghapus draf:", item.kode_draft, res.reason);
+      draftTerhapus.delete(item.kode_draft);
+      draftTerhapus.delete(item._docId);
+      gagal.push(item);
+    }
+  });
+
+  if (gagal.length) {
+    semuaDraft = gagal;
+    draftAktif = draftAktifSebelumnya;
+    renderDraftUtama();
+    alert(`Sebagian draf (${gagal.length}) gagal dihapus di server. Coba muat ulang halaman.`);
+  }
+}
+
+window.addEventListener("draft-clear-all-requested", () => {
+  kosongkanSemuaDraft();
+});
+
 window.addEventListener("draft-local-cleared", () => {
   const aktifAdalahLokal = draftAktif?._source === "local";
   semuaDraft = semuaDraft.filter((d) => d._source !== "local");
