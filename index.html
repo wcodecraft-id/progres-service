@@ -538,16 +538,25 @@
     writePendingDrafts(next);
   }
 
+  function addDocWithTimeout(payload, ms = 4000) {
+    return Promise.race([
+      addDoc(collection(db, "draft_pesanan"), payload),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Timeout koneksi Firestore")), ms)
+      )
+    ]);
+  }
+
   async function flushPendingDrafts() {
+    if (!navigator.onLine) return;
     const pending = readPendingDrafts().filter((d) => d && d.synced_firestore === false);
     if (!pending.length) return;
 
     for (const item of pending) {
       try {
         const { synced_firestore, firestore_id, ...payload } = item;
-        const docRef = await addDoc(collection(db, "draft_pesanan"), payload);
+        await addDocWithTimeout(payload, 4000);
         removePendingDraft(item.kode_draft);
-        void docRef;
       } catch (_) {
         break;
       }
@@ -653,19 +662,24 @@
     };
 
     let savedToFirestore = false;
-    try {
-      const docRef = await addDoc(collection(db, "draft_pesanan"), draftItem);
-      savedToFirestore = true;
-      removePendingDraft(kodeDraft);
-      statusDraft.classList.remove("alert-warning");
-      statusDraft.classList.add("alert-success");
-      statusDraft.textContent = `Permintaan ${kodeDraft} (${activeCategory.label} — ${layananFinal}) atas nama ${nama} masuk ke antrean verifikasi admin (ID: ${docRef.id}).`;
-    } catch (firestoreErr) {
-      console.warn("Draft Firestore gagal disimpan, masuk antrean lokal:", firestoreErr);
+    if (navigator.onLine) {
+      try {
+        const docRef = await addDocWithTimeout(draftItem, 4000);
+        savedToFirestore = true;
+        removePendingDraft(kodeDraft);
+        statusDraft.classList.remove("alert-warning");
+        statusDraft.classList.add("alert-success");
+        statusDraft.textContent = `Permintaan ${kodeDraft} (${activeCategory.label} — ${layananFinal}) atas nama ${nama} masuk ke antrean verifikasi admin (ID: ${docRef.id}).`;
+      } catch (firestoreErr) {
+        console.warn("Draft Firestore gagal/timeout, simpan ke antrean lokal:", firestoreErr);
+      }
+    }
+
+    if (!savedToFirestore) {
       queuePendingDraft(draftItem);
       statusDraft.classList.remove("alert-success");
       statusDraft.classList.add("alert-warning");
-      statusDraft.textContent = `Permintaan ${kodeDraft} disimpan sementara di perangkat ini dan akan dikirim otomatis saat koneksi pulih.`;
+      statusDraft.textContent = `Mode offline: permintaan ${kodeDraft} disimpan ke localStorage dan akan dikirim otomatis saat koneksi pulih.`;
     }
 
     statusDraft.classList.remove("d-none");
