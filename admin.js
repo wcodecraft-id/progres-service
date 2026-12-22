@@ -137,15 +137,20 @@ function muatDraftLokal() {
 
 function simpanDraftLokal(list) {
   try {
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list));
+    if (!list.length) {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } else {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list));
+    }
   } catch (_) {}
 }
 
 function gabungkanDraft(firestoreDocs) {
   const map = new Map();
 
+  // Hanya masukkan draf lokal yang benar-benar pending offline (belum tersinkron ke Firestore)
   muatDraftLokal().forEach((d) => {
-    if (!d?.kode_draft || draftTerhapus.has(d.kode_draft)) return;
+    if (!d?.kode_draft || d.synced_firestore === true || draftTerhapus.has(d.kode_draft)) return;
     map.set(d.kode_draft, { ...d, _source: "local" });
   });
 
@@ -225,8 +230,9 @@ function isiFormDariDraft(draft) {
   document.getElementById("formTambah")?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-async function hapusDraft(draft) {
+async function hapusDraft(draft, options = {}) {
   if (!draft) return;
+  const silent = Boolean(options.silent);
 
   const kodeTarget = draft.kode_draft;
   const docIdTarget = draft._docId;
@@ -247,7 +253,7 @@ async function hapusDraft(draft) {
   if (sedangAktifDiForm) {
     draftAktif = null;
     document.getElementById("infoDraftAktif")?.classList.add("d-none");
-    resetFormTambah();
+    if (!silent) resetFormTambah();
   }
   renderDraftUtama();
 
@@ -261,6 +267,12 @@ async function hapusDraft(draft) {
 
       if (draft._source === "local") {
         simpanDraftLokal([...muatDraftLokal(), draft]);
+      }
+
+      if (silent) {
+        semuaDraft = snapshotSebelumnya.filter((d) => d.kode_draft !== kodeTarget);
+        renderDraftUtama();
+        return;
       }
 
       semuaDraft = snapshotSebelumnya;
@@ -435,11 +447,15 @@ if (formTambahEl) {
         waktu_buat: Date.now()
       });
 
-      if (draftAktif) {
-        await hapusDraft(draftAktif);
+      const draftUntukDihapus = draftAktif;
+      draftAktif = null;
+      document.getElementById("infoDraftAktif")?.classList.add("d-none");
+      resetFormTambah();
+
+      if (draftUntukDihapus) {
+        await hapusDraft(draftUntukDihapus, { silent: true });
       }
 
-      resetFormTambah();
       alert("Pesanan berhasil disimpan dengan Kode Nota: " + kodeNota);
     } catch (err) {
       alert("Gagal menyimpan: " + err.message);
