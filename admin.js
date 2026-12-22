@@ -31,6 +31,7 @@ const BATAS_AWAL = 30;
 
 let semuaData = [];
 let semuaDraft = [];
+let draftTerhapus = new Set();
 let draftAktif = null;
 let unsubscribePesanan = null;
 let unsubscribeDraft = null;
@@ -136,13 +137,14 @@ function gabungkanDraft(firestoreDocs) {
   const map = new Map();
 
   muatDraftLokal().forEach((d) => {
-    if (!d?.kode_draft) return;
+    if (!d?.kode_draft || draftTerhapus.has(d.kode_draft)) return;
     map.set(d.kode_draft, { ...d, _source: "local" });
   });
 
   firestoreDocs.forEach((docSnap) => {
     const data = docSnap.data() || {};
     const kode = data.kode_draft || docSnap.id;
+    if (draftTerhapus.has(kode) || draftTerhapus.has(docSnap.id)) return;
     map.set(kode, {
       ...data,
       kode_draft: kode,
@@ -218,25 +220,49 @@ function isiFormDariDraft(draft) {
 async function hapusDraft(draft) {
   if (!draft) return;
 
-  const sisaLokal = muatDraftLokal().filter((d) => d.kode_draft !== draft.kode_draft);
+  const kodeTarget = draft.kode_draft;
+  const docIdTarget = draft._docId;
+  const snapshotSebelumnya = [...semuaDraft];
+  const draftAktifSebelumnya = draftAktif;
+
+  // Tandai terhapus agar snapshot lama yang datang belakangan tidak memunculkan kembali
+  draftTerhapus.add(kodeTarget);
+  if (docIdTarget) draftTerhapus.add(docIdTarget);
+
+  // Hapus dari localStorage
+  const sisaLokal = muatDraftLokal().filter((d) => d.kode_draft !== kodeTarget);
   simpanDraftLokal(sisaLokal);
 
-  if (draft._docId) {
-    try {
-      await deleteDoc(doc(db, KOLEKSI_DRAFT, draft._docId));
-    } catch (err) {
-      console.warn("Gagal menghapus draf di Firestore:", err);
-    }
-  }
-
-  if (draftAktif?.kode_draft === draft.kode_draft) {
+  // Optimistic update: langsung hilangkan dari UI tanpa menunggu refresh
+  semuaDraft = semuaDraft.filter((d) => d.kode_draft !== kodeTarget);
+  if (draftAktif?.kode_draft === kodeTarget) {
     draftAktif = null;
     document.getElementById("infoDraftAktif")?.classList.add("d-none");
   }
+  renderDraftUtama();
 
-  if (!unsubscribeDraft) {
-    semuaDraft = gabungkanDraft([]);
-    renderDraftUtama();
+  if (docIdTarget) {
+    try {
+      await deleteDoc(doc(db, KOLEKSI_DRAFT, docIdTarget));
+    } catch (err) {
+      console.warn("Gagal menghapus draf di Firestore:", err);
+      draftTerhapus.delete(kodeTarget);
+      draftTerhapus.delete(docIdTarget);
+
+      // Kembalikan ke localStorage jika memang tadinya ada di lokal
+      if (draft._source === "local") {
+        simpanDraftLokal([...muatDraftLokal(), draft]);
+      }
+
+      semuaDraft = snapshotSebelumnya;
+      draftAktif = draftAktifSebelumnya;
+      if (draftAktif) {
+        const infoEl = document.getElementById("infoDraftAktif");
+        if (infoEl) infoEl.classList.remove("d-none");
+      }
+      renderDraftUtama();
+      alert("Gagal menghapus draf di server: " + err.message);
+    }
   }
 }
 
@@ -289,6 +315,12 @@ function mulaiListenerPesanan() {
     unsubscribeDraft = onSnapshot(
       qDraft,
       (snapshot) => {
+        // Bersihkan penanda jika dokumen memang sudah tidak ada di snapshot server
+        const adaDiServer = new Set(snapshot.docs.map((d) => d.id));
+        draftTerhapus.forEach((id) => {
+          if (!adaDiServer.has(id)) draftTerhapus.delete(id);
+        });
+
         semuaDraft = gabungkanDraft(snapshot.docs);
         renderDraftUtama();
         cekDraftDariUrl();
@@ -335,6 +367,8 @@ if (daftarDraftEl) {
       const kode = btnTolak.getAttribute("data-kode");
       const draft = semuaDraft.find((d) => d.kode_draft === kode);
       if (draft && confirm(`Hapus draf ${kode} dari antrean?`)) {
+        btnTolak.disabled = true;
+        btnTolak.textContent = "Menghapus...";
         await hapusDraft(draft);
       }
     }
