@@ -327,14 +327,7 @@
     if (confirm("Kosongkan draf lokal di browser ini?")) {
       localStorage.removeItem("kabarjasa_draft_pesanan_v1");
       document.getElementById("infoDraftAktif")?.classList.add("d-none");
-      if (typeof renderDraftUtama === "function") {
-        renderDraftUtama();
-      } else {
-        const container = document.getElementById("daftarDraftDemo");
-        if (container) {
-          container.innerHTML = `<div class="text-muted small py-2">Draf lokal dikosongkan.</div>`;
-        }
-      }
+      window.dispatchEvent(new CustomEvent("draft-local-cleared"));
     }
   });
 </script>
@@ -385,7 +378,7 @@
 
     if (!adminModuleLoaded) {
       adminModuleLoaded = true;
-      await import('./admin.js?v=36');
+      await import('./admin.js?v=37');
     }
   });
 
