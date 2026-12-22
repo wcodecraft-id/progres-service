@@ -25,7 +25,6 @@
       overflow-x: hidden;
     }
 
-    /* CONTAINER UTAMA (SPLIT SCREEN DENGAN GRADASI HALUS) */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -33,7 +32,6 @@
       background: linear-gradient(135deg, #F5F8F6 0%, #E3ECE7 35%, #8EA998 60%, #35493C 85%, #1E2922 100%);
     }
 
-    /* Efek Dot Pattern Halus (Senada index.html) */
     .login-wrapper::before {
       content: "";
       position: absolute;
@@ -45,7 +43,6 @@
       background-size: 24px 24px;
     }
 
-    /* SISI KIRI: Form Login (Diam / Statis) */
     .login-left {
       flex: 1;
       max-width: 540px;
@@ -64,7 +61,6 @@
       -webkit-mask-image: linear-gradient(to right, #000 96%, transparent 100%);
     }
 
-    /* SISI KANAN: Visual & Foto Berganti Halus */
     .login-right {
       flex: 1.2;
       position: relative;
@@ -105,7 +101,6 @@
       box-shadow: 0 20px 48px rgba(26, 36, 30, 0.25);
     }
 
-    /* Bingkai Foto dengan Crossfade Halus */
     .visual-img-wrapper {
       border-radius: 14px;
       overflow: hidden;
@@ -152,7 +147,6 @@
       100% { opacity: 0; transform: scale(1.03); }
     }
 
-    /* Info Badge Tetap di Sudut Kartu */
     .floating-badge {
       position: absolute;
       background: #FFFFFF;
@@ -179,7 +173,6 @@
       right: -14px;
     }
 
-    /* Form Styles */
     .brand-logo {
       font-size: 1.5rem;
       font-weight: 700;
@@ -240,7 +233,6 @@
       color: var(--sage-dark);
     }
 
-    /* RESPONSIVE UNTUK HP: PANEL LOGIN DI ATAS, FOTO BERGANTI DI BAWAH */
     @media (max-width: 991px) {
       .login-wrapper {
         flex-direction: column;
@@ -293,24 +285,26 @@
 
 <div class="login-wrapper">
 
-  <!-- PANEL LOGIN: DI KIRI (DESKTOP) / DI ATAS (HP) -->
   <div class="login-left">
 
     <div>
-      <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <a href="index.html" class="brand-logo">
           <span style="color: var(--sage-dark);">KabarJasa</span>
         </a>
-        <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.14); color: var(--sage-dark); font-size: 0.72rem; font-weight: 600;">
-          Panel Pengelola
-        </span>
+        <div class="d-flex align-items-center gap-1">
+          <span id="badgeLayanan" class="badge rounded-pill px-2 py-1 d-none" style="background-color: rgba(61, 82, 69, 0.12); color: var(--sage-dark); font-size: 0.7rem; font-weight: 600;"></span>
+          <span class="badge rounded-pill px-2.5 py-1.5" style="background-color: rgba(91, 122, 103, 0.14); color: var(--sage-dark); font-size: 0.72rem; font-weight: 600;">
+            Panel Pengelola
+          </span>
+        </div>
       </div>
     </div>
 
     <div class="my-auto py-2">
       <div class="mb-4">
         <h3 class="fw-bold mb-1" style="color: var(--sage-dark);">Masuk Pengelola</h3>
-        <p class="text-muted small">Masuk ke dasbor admin untuk memperbarui progres, foto pengerjaan, dan kirim kabar pesanan ke WhatsApp.</p>
+        <p class="text-muted small">Verifikasi draf pesanan, perbarui status (<strong>Diterima Admin</strong> → <strong>Diproses</strong> → <strong>Siap Diambil</strong>), unggah bukti foto, dan kirim kabar ke WhatsApp.</p>
       </div>
 
       <div id="alertLogin" class="alert alert-danger d-none py-2 px-3 small rounded-3" role="alert"></div>
@@ -364,7 +358,6 @@
 
   </div>
 
-  <!-- VISUAL FOTO BERGANTI: DI KANAN (DESKTOP) / DI BAWAH (HP) -->
   <div class="login-right">
     <div class="glow-overlay"></div>
 
@@ -393,7 +386,7 @@
             <span class="small fw-semibold text-success"><i class="bi bi-dot"></i> Real-Time</span>
           </div>
           <h6 class="fw-bold mb-1" style="color: var(--sage-dark);">Dasbor Operasional KabarJasa</h6>
-          <p class="text-muted mb-0" style="font-size: 0.75rem; line-height: 1.4;">Catat pesanan, update progres 3 tahap, unggah bukti foto pengerjaan, dan kabari pelanggan dengan mudah.</p>
+          <p class="text-muted mb-0" style="font-size: 0.75rem; line-height: 1.4;">Verifikasi draf pesanan, update progres 3 tahap, unggah bukti foto pengerjaan, dan kabari pelanggan dengan mudah.</p>
         </div>
       </div>
 
@@ -438,6 +431,44 @@
 
   const KEY_REMEMBER = "kabarjasa_remember_me";
   const KEY_EMAIL = "kabarjasa_remember_email";
+  const KEY_SERVICE = "kabarjasa_selected_service";
+
+  const SERVICE_LABELS = {
+    SRV: "Servis & Bengkel",
+    LND: "Laundry & Cuci Sepatu",
+    JHT: "Jahit & Konveksi",
+    PRT: "Studio & Percetakan"
+  };
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const rawService = (urlParams.get("layanan") || "").toUpperCase();
+  const badgeLayanan = document.getElementById("badgeLayanan");
+
+  if (SERVICE_LABELS[rawService]) {
+    try {
+      sessionStorage.setItem(KEY_SERVICE, rawService);
+    } catch (_) {}
+    badgeLayanan.textContent = `${rawService} • ${SERVICE_LABELS[rawService]}`;
+    badgeLayanan.classList.remove("d-none");
+  } else {
+    try {
+      const savedService = sessionStorage.getItem(KEY_SERVICE);
+      if (savedService && SERVICE_LABELS[savedService]) {
+        badgeLayanan.textContent = `${savedService} • ${SERVICE_LABELS[savedService]}`;
+        badgeLayanan.classList.remove("d-none");
+      }
+    } catch (_) {}
+  }
+
+  function resolveRedirectTarget() {
+    const nextParam = (urlParams.get("next") || "").trim();
+    const allowedTargets = ["admin.html", "cek.html"];
+    const baseName = nextParam.split("?")[0];
+    if (allowedTargets.includes(baseName) && !nextParam.startsWith("http") && !nextParam.startsWith("//")) {
+      return nextParam;
+    }
+    return "admin.html";
+  }
 
   const toggleBtn = document.getElementById('togglePassword');
   const passwordInput = document.getElementById('password');
@@ -445,7 +476,6 @@
   const emailInput = document.getElementById('email');
   const rememberMe = document.getElementById('rememberMe');
 
-  // Pulihkan preferensi centang & email terakhir (jika pernah diaktifkan)
   const tersimpanIngat = localStorage.getItem(KEY_REMEMBER);
   if (tersimpanIngat === "true") {
     rememberMe.checked = true;
@@ -456,11 +486,18 @@
   } else if (tersimpanIngat === "false") {
     rememberMe.checked = false;
   } else {
-    // Nilai bawaan saat pertama kali buka halaman ini
     rememberMe.checked = true;
   }
 
-  // Jika user melepas centang, langsung hapus email tersimpan agar konsisten
+  emailInput.addEventListener('input', () => {
+    if (rememberMe.checked) {
+      const val = emailInput.value.trim();
+      if (val) {
+        localStorage.setItem(KEY_EMAIL, val);
+      }
+    }
+  });
+
   rememberMe.addEventListener('change', () => {
     if (!rememberMe.checked) {
       localStorage.setItem(KEY_REMEMBER, "false");
@@ -474,10 +511,11 @@
     }
   });
 
-  // Jika sudah memiliki sesi aktif, langsung masuk ke dasbor admin
+  let redirecting = false;
   onAuthStateChanged(auth, (user) => {
-    if (user) {
-      window.location.replace('admin.html');
+    if (user && !redirecting) {
+      redirecting = true;
+      window.location.replace(resolveRedirectTarget());
     }
   });
 
@@ -501,7 +539,6 @@
     alertEl.textContent = pesan;
   }
 
-  // Kirim tautan reset password via email
   btnLupaSandi.addEventListener('click', async (e) => {
     e.preventDefault();
     const email = emailInput.value.trim();
@@ -536,7 +573,6 @@
     }
   });
 
-  // Proses login
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -564,7 +600,8 @@
         localStorage.removeItem(KEY_EMAIL);
       }
 
-      window.location.replace('admin.html');
+      redirecting = true;
+      window.location.replace(resolveRedirectTarget());
     } catch (error) {
       console.error(error);
       let pesanError = 'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
