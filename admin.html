@@ -325,7 +325,6 @@
 <script>
   document.getElementById("btnBersihkanDraft")?.addEventListener("click", () => {
     if (confirm("Hapus semua draf yang ada di antrean (lokal & server)?")) {
-      localStorage.removeItem("kabarjasa_draft_pesanan_v1");
       document.getElementById("infoDraftAktif")?.classList.add("d-none");
       window.dispatchEvent(new CustomEvent("draft-clear-all-requested"));
     }
@@ -378,7 +377,7 @@
 
     if (!adminModuleLoaded) {
       adminModuleLoaded = true;
-      await import('./admin.js?v=41');
+      await import('./admin.js?v=43');
     }
   });
 
@@ -420,6 +419,11 @@
       if (inputEl) inputEl.type = 'password';
       if (iconEl) iconEl.className = 'bi bi-eye';
     });
+    const alertSandi = document.getElementById('alertGantiSandi');
+    if (alertSandi) {
+      alertSandi.className = 'alert d-none py-2 px-3 small rounded-3';
+      alertSandi.textContent = '';
+    }
   });
 
   const formGantiSandi = document.getElementById('formGantiSandi');
