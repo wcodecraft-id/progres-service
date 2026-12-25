@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KabarJasa — Pantau Progres Jasa & Pesanan Real-Time</title>
+  <link rel="icon" type="image/png" sizes="28x28" href="assets/kabarjasa-logo-master-mini.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/kabarjasa-logo-master.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <style>
   html, body {
@@ -37,6 +39,12 @@
       border-bottom: 1px solid #DCE5E0;
       box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04);
     }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
     .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: 1px solid #5B7A67; }
     .btn-sage:hover { background-color: #496353; color: #FFFFFF; }
     .btn-outline-sage { border: 1px solid #5B7A67; color: #3D5245; background-color: transparent; }
@@ -44,8 +52,18 @@
 
     .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 576px) {
-      .navbar-brand { font-size: 1.15rem !important; }
-      .nav-btn { font-size: 0.74rem; padding: 5px 10px; }
+      .navbar-custom .container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        gap: 6px;
+      }
+      .navbar-brand {
+        font-size: 1rem !important;
+        gap: 6px !important;
+        min-width: 0;
+      }
+      .brand-logo { width: 28px; height: 28px; }
+      .nav-btn { font-size: 0.72rem; padding: 5px 9px; }
     }
     .hero-wrapper {
       position: relative;
@@ -255,7 +273,10 @@
 
 <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
   <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
-    <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
+    <a class="navbar-brand fw-bold fs-4 mb-0 d-flex align-items-center gap-2" href="index.html" style="color: #3D5245;">
+      <img src="assets/kabarjasa-logo-master.png" alt="Logo KabarJasa" class="brand-logo" width="36" height="36">
+      <span>KabarJasa</span>
+    </a>
     <div class="d-flex gap-1 gap-md-2">
       <a href="cek.html" class="btn btn-outline-sage nav-btn fw-semibold">Cek Nota</a>
       <a href="login.html" class="btn btn-sage nav-btn fw-semibold">Masuk Admin</a>
