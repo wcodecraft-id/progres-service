@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login Pengelola — KabarJasa</title>
+  <link rel="icon" type="image/png" sizes="28x28" href="assets/kabarjasa-logo-master-mini.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/kabarjasa-logo-master.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <style>
@@ -181,6 +183,14 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     .btn-sage {
@@ -279,6 +289,18 @@
         right: 6px;
       }
     }
+
+    @media (max-width: 576px) {
+      .brand-logo {
+        font-size: 1.15rem;
+        gap: 6px;
+      }
+
+      .brand-img {
+        width: 28px;
+        height: 28px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -290,6 +312,7 @@
     <div>
       <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <a href="index.html" class="brand-logo">
+          <img src="assets/kabarjasa-logo-master.png" alt="Logo KabarJasa" class="brand-img" width="36" height="36">
           <span style="color: var(--sage-dark);">KabarJasa</span>
         </a>
         <div class="d-flex align-items-center gap-1">
@@ -343,14 +366,12 @@
 
         <button type="submit" class="btn btn-sage w-100 d-flex align-items-center justify-content-center gap-2" id="btnLogin">
           <span>Masuk ke Dasbor</span>
-          <i class="bi bi-arrow-right"></i>
         </button>
       </form>
     </div>
 
     <div class="pt-3 border-top d-flex justify-content-between align-items-center">
       <a href="index.html" class="btn-back">
-        <i class="bi bi-arrow-left"></i>
         <span>Kembali ke Beranda</span>
       </a>
       <span class="text-muted" style="font-size: 0.75rem;">&copy; 2026 KabarJasa</span>
@@ -612,10 +633,7 @@
       }
       tampilkanPesan(pesanError, 'danger');
       btnLogin.disabled = false;
-      btnLogin.innerHTML = `
-        <span>Masuk ke Dasbor</span>
-        <i class="bi bi-arrow-right"></i>
-      `;
+      btnLogin.innerHTML = `<span>Masuk ke Dasbor</span>`;
     }
   });
 </script>
