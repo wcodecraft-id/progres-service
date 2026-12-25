@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cek Progres Pesanan — KabarJasa</title>
+  <link rel="icon" type="image/png" sizes="28x28" href="assets/kabarjasa-logo-master-mini.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/kabarjasa-logo-master.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <style>
     html, body { background-color: #E6ECE8 !important; color: #26322C; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
@@ -21,10 +23,26 @@
 
     body > * { position: relative; z-index: 1; }
     .navbar-custom { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #DCE5E0; box-shadow: 0 4px 16px rgba(38, 50, 44, 0.04); }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
     .nav-btn { font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 576px) {
-      .navbar-brand { font-size: 1.15rem !important; }
-      .nav-btn { font-size: 0.75rem; padding: 5px 10px; }
+      .navbar-custom .container-fluid {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        gap: 6px;
+      }
+      .navbar-brand {
+        font-size: 1rem !important;
+        gap: 6px !important;
+        min-width: 0;
+      }
+      .brand-logo { width: 28px; height: 28px; }
+      .nav-btn { font-size: 0.72rem; padding: 5px 9px; }
     }
     .card-custom { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.92); border-radius: 18px; box-shadow: 0 12px 32px rgba(47, 62, 53, 0.08); }
     .btn-sage { background-color: #5B7A67; color: #FFFFFF; border: 1px solid #5B7A67; }
@@ -49,8 +67,11 @@
 
 <nav class="navbar navbar-custom sticky-top py-2 py-md-3">
   <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
-    <a class="navbar-brand fw-bold fs-4 mb-0" href="index.html" style="color: #3D5245;">KabarJasa</a>
-    <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">&larr; Beranda</a>
+    <a class="navbar-brand fw-bold fs-4 mb-0 d-flex align-items-center gap-2" href="index.html" style="color: #3D5245;">
+      <img src="assets/kabarjasa-logo-master.png" alt="Logo KabarJasa" class="brand-logo" width="36" height="36">
+      <span>KabarJasa</span>
+    </a>
+    <a href="index.html" class="btn btn-outline-secondary nav-btn fw-semibold">Beranda</a>
   </div>
 </nav>
 
