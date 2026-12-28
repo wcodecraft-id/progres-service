@@ -29,6 +29,7 @@ const KOLEKSI_PESANAN = "pesanan";
 const KOLEKSI_DRAFT = "draft_pesanan";
 const DRAFT_STORAGE_KEY = "kabarjasa_draft_pesanan_v1";
 const BATAS_AWAL = 30;
+const JEDA_RECONNECT_MS = 1200;
 
 const IMG_KOSONG =
   "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23E3ECE7' width='100' height='100'/%3E%3C/svg%3E";
@@ -48,6 +49,8 @@ let draftAktif = null;
 let draftUrlSudahDicek = false;
 let unsubscribePesanan = null;
 let unsubscribeDraft = null;
+let timerReconnect = null;
+let waktuTerakhirHidden = 0;
 
 // --- Referensi DOM ---
 const el = {
@@ -427,61 +430,100 @@ function cekDraftDariUrl() {
 }
 
 // --- Listener Firestore ---
+function pasangListenerPesanan(paksaReset = false) {
+  if (paksaReset && unsubscribePesanan) {
+    unsubscribePesanan();
+    unsubscribePesanan = null;
+  }
+  if (unsubscribePesanan) return;
+
+  const qPesanan = query(
+    collection(db, KOLEKSI_PESANAN),
+    orderBy("waktu_buat", "desc"),
+    limit(BATAS_AWAL)
+  );
+
+  unsubscribePesanan = onSnapshot(
+    qPesanan,
+    (snapshot) => {
+      semuaData = snapshot.docs.map((d) => d.data());
+      renderDaftar(filterData(el.cariNama ? el.cariNama.value : ""));
+    },
+    (err) => {
+      console.warn("Listener pesanan Firestore terputus:", err);
+      if (el.daftarPesanan && !semuaData.length) {
+        el.daftarPesanan.innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+  );
+}
+
+function pasangListenerDraft(paksaReset = false) {
+  if (paksaReset && unsubscribeDraft) {
+    unsubscribeDraft();
+    unsubscribeDraft = null;
+  }
+  if (unsubscribeDraft) return;
+
+  const qDraft = query(
+    collection(db, KOLEKSI_DRAFT),
+    orderBy("waktu_buat", "desc"),
+    limit(BATAS_AWAL)
+  );
+
+  semuaDraft = gabungkanDraft([]);
+  renderDraftUtama();
+
+  unsubscribeDraft = onSnapshot(
+    qDraft,
+    (snapshot) => {
+      const adaDiServer = new Set(snapshot.docs.map((d) => d.id));
+      draftTerhapus.forEach((id) => {
+        if (!adaDiServer.has(id)) draftTerhapus.delete(id);
+      });
+
+      semuaDraft = gabungkanDraft(snapshot.docs);
+      renderDraftUtama();
+      cekDraftDariUrl();
+    },
+    (err) => {
+      console.warn("Listener draft Firestore gagal, pakai cache lokal:", err);
+      semuaDraft = gabungkanDraft([]);
+      renderDraftUtama();
+      cekDraftDariUrl();
+    }
+  );
+}
+
 function mulaiListenerPesanan() {
-  if (!unsubscribePesanan) {
-    const qPesanan = query(
-      collection(db, KOLEKSI_PESANAN),
-      orderBy("waktu_buat", "desc"),
-      limit(BATAS_AWAL)
-    );
+  pasangListenerPesanan(false);
+  pasangListenerDraft(false);
+}
 
-    unsubscribePesanan = onSnapshot(
-      qPesanan,
-      (snapshot) => {
-        semuaData = snapshot.docs.map((d) => d.data());
-        renderDaftar(filterData(el.cariNama ? el.cariNama.value : ""));
-      },
-      (err) => {
-        if (el.daftarPesanan) {
-          el.daftarPesanan.innerHTML = `<div class="text-center text-danger py-4">Gagal memuat data: ${escapeHtml(err.message)}</div>`;
-        }
-      }
-    );
-  }
-
-  if (!unsubscribeDraft) {
-    const qDraft = query(
-      collection(db, KOLEKSI_DRAFT),
-      orderBy("waktu_buat", "desc"),
-      limit(BATAS_AWAL)
-    );
-
-    semuaDraft = gabungkanDraft([]);
-    renderDraftUtama();
-
-    unsubscribeDraft = onSnapshot(
-      qDraft,
-      (snapshot) => {
-        const adaDiServer = new Set(snapshot.docs.map((d) => d.id));
-        draftTerhapus.forEach((id) => {
-          if (!adaDiServer.has(id)) draftTerhapus.delete(id);
-        });
-
-        semuaDraft = gabungkanDraft(snapshot.docs);
-        renderDraftUtama();
-        cekDraftDariUrl();
-      },
-      (err) => {
-        console.warn("Listener draft Firestore gagal, pakai cache lokal:", err);
-        semuaDraft = gabungkanDraft([]);
-        renderDraftUtama();
-        cekDraftDariUrl();
-      }
-    );
-  }
+function jadwalkanReconnectListener() {
+  if (timerReconnect) clearTimeout(timerReconnect);
+  timerReconnect = setTimeout(() => {
+    timerReconnect = null;
+    if (!navigator.onLine) return;
+    pasangListenerPesanan(true);
+    pasangListenerDraft(true);
+  }, JEDA_RECONNECT_MS);
 }
 
 // --- Event Listeners ---
+window.addEventListener("online", jadwalkanReconnectListener);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    waktuTerakhirHidden = Date.now();
+    return;
+  }
+  const durasiHidden = waktuTerakhirHidden ? Date.now() - waktuTerakhirHidden : 0;
+  if (navigator.onLine && durasiHidden >= 5000) {
+    jadwalkanReconnectListener();
+  }
+});
+
 window.addEventListener("draft-clear-all-requested", kosongkanSemuaDraft);
 
 window.addEventListener("draft-local-cleared", () => {
