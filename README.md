@@ -14,8 +14,9 @@ Cocok digunakan untuk berbagai jenis usaha jasa:
 
 - `index.html` — Beranda publik, pemilihan kategori/sub-layanan, formulir draf permintaan (dengan antrean *offline-to-online* `localStorage` + Firestore), dan widget bantuan/masukan (Formspree + arsip Firestore).
 - `login.html` — Halaman masuk admin dengan pengingat *Remember Me*, reset kata sandi via email, deteksi parameter `?layanan=`, dan validasi *redirect* `?next=`.
-- `admin.html` & `admin.js` — Dasbor admin & teknisi yang dilindungi sesi Firebase Auth (`#authGate`), antrean draf *realtime*, pembuatan kode nota unik, kompresi foto ringan di sisi klien, pencarian, modal *update* progres, ganti kata sandi, dan generator tautan WhatsApp.
+- `admin.html` & `admin.js` — Dasbor admin & teknisi yang dilindungi sesi Firebase Auth (`#authGate`), antrean draf *realtime*, pembuatan kode nota unik, kompresi foto ringan di sisi klien, pencarian, modal *update* progres, ganti kata sandi, generator tautan WhatsApp, serta *auto-recovery* listener Firestore.
 - `cek.html` — Halaman pengecekan nota publik berdasarkan ID dokumen nota (`?nota=...`), *stepper* 3 tahap, normalisasi status legacy, dan tampilan bukti foto.
+- `assets/` — Aset branding terstandar (`kabarjasa-logo-master.png`, `kabarjasa-logo-master-mini.png`, dan `.gitkeep`) untuk logo dan *favicon* lintas halaman.
 
 ---
 
@@ -32,7 +33,8 @@ Cocok digunakan untuk berbagai jenis usaha jasa:
    - Fitur **Lupa sandi?** melalui `sendPasswordResetEmail`.
 
 3. **Dasbor Admin & Teknisi (`admin.html` & `admin.js`)**
-   - *Auth gate* menunggu `onAuthStateChanged` sebelum memuat `./admin.js` dan mendengarkan koleksi `pesanan` serta `draft_pesanan` secara *realtime* (30 data terbaru).
+   - *Auth gate* menunggu `onAuthStateChanged` sebelum memuat `./admin.js` (dengan *cache-busting* versi) dan mendengarkan koleksi `pesanan` serta `draft_pesanan` secara *realtime* (30 data terbaru).
+   - *Auto-recovery* listener Firestore saat jaringan kembali *online* atau tab kembali aktif setelah jeda *hidden*.
    - Pengelolaan draf dengan *optimistic update*, pelacakan penghapusan (`draftTerhapus`), *rollback* saat gagal di server, dan pengisian otomatis ke formulir tambah pesanan (termasuk dukungan parameter `?draft=`).
    - Pembuatan kode nota otomatis berbasis *prefix* kategori (`SRV-xxx`, `LND-xxx`, `JHT-xxx`, `PRT-xxx`) dan normalisasi nomor WhatsApp (`628...`, 10–15 digit).
    - Kompresi foto ringan di *browser* (lebar maksimal 500 px, JPEG kualitas `0.6`) untuk tahap **Awal**, **Proses**, dan **Akhir**.
@@ -86,6 +88,14 @@ Cocok digunakan untuk berbagai jenis usaha jasa:
 
 ---
 
+## Catatan Koneksi & Mode Offline
+
+- **Draf di Beranda (`index.html`):** Permintaan yang dikirim saat jaringan terputus masuk ke penyimpanan lokal browser dan disinkronkan kembali setelah koneksi pulih.
+- **Panel Admin (`admin.html` & `admin.js`):** Listener Firestore melakukan *re-attach* otomatis saat koneksi kembali *online* atau tab aktif kembali; sinkronisasi data tetap berjalan normal tanpa wajib memaksa *refresh* demi memulihkan data.
+- **Log DevTools:** Pesan historis seperti `ERR_INTERNET_DISCONNECTED`, `ERR_NETWORK_CHANGED`, atau `WebChannelConnection` yang sempat muncul saat jaringan mati bersifat log browser/SDK dan dapat dibersihkan lewat *Clear console* atau *refresh*.
+
+---
+
 ## Catatan Pengaturan & Penyesuaian Klien
 
 Saat menghubungkan proyek ke lingkungan baru atau melakukan *handover* jasa *custom*:
@@ -93,7 +103,7 @@ Saat menghubungkan proyek ke lingkungan baru atau melakukan *handover* jasa *cus
 2. **Endpoint Formspree:** Ganti `FORMSPREE_ENDPOINT` di `index.html` sesuai formulir milik klien.
 3. **Firebase Authentication:** Aktifkan **Email/Password**, buat akun admin, dan daftarkan domain *hosting* di *Authorized domains*.
 4. **Firestore Security Rules:** Batasi akses koleksi agar baca/tulis penuh pada `pesanan` dan `draft_pesanan` hanya untuk admin terautentikasi, baca nota tunggal pada `pesanan` disesuaikan dengan kebutuhan publikasi nota, dan tulis `draft_pesanan` / `pesan_cs` divalidasi seperlunya.
-5. **Konten & Branding:** Sesuaikan *placeholder* email, gambar *slideshow*/kartu, dan label kategori bila diperlukan.
+5. **Konten & Branding:** Sesuaikan *placeholder* email, aset di `assets/`, gambar *slideshow*/kartu, dan label kategori bila diperlukan.
 
 ---
 
